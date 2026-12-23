@@ -116,6 +116,19 @@ body.ride #top,body.ride #dock,body.ride #key,body.ride #say,body.ride #card,bod
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.4rem,1fr));gap:.6rem;margin-top:1rem}.tools .go{min-height:3.4rem;font-size:1.05rem;padding:0 .8rem}
 @media(min-width:1000px){.tile{width:6.4rem}.tile img{width:5rem;height:5rem}}
 </style>
+<style>
+#hello{background:#06262e33;place-items:center start;padding-left:max(1rem,4vw)}
+@media(orientation:portrait),(max-width:800px){#hello{place-items:end center;padding:1rem}#hello .box{padding:1.1rem 1.25rem}#hello .box p{font-size:1.05rem;margin-top:.4rem}}
+#isle{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:1.375rem 1.375rem 0 0;box-shadow:0 -0.25rem 1.125rem #06262e2e;padding:.8rem 1rem calc(.9rem + env(safe-area-inset-bottom,0px));text-align:center}
+#isle h2{font-size:1.45rem;line-height:1.15;font-weight:800}#isle p{margin:.2rem auto 0;font-size:1.0625rem;max-width:44rem;line-height:1.35}
+#isle .row{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.65rem}#isle .row button{min-height:2.9rem;padding:0 1.1rem;border-radius:1.45rem;background:var(--soft);font-weight:700;font-size:1.05rem}
+#ties{display:contents}#ties button[aria-pressed=true]{background:var(--leaf);color:var(--card)}#isle .row #back{background:var(--sun);color:var(--sunink)}
+body.isl #isle{display:block}body.isl #dock,body.isl #path,body.isl #side,body.isl #key,body.isl #say,body.isl #top .seg{display:none}
+body:has(#hello:not([hidden])) #isle,body:has(#hello:not([hidden])) #top{visibility:hidden}
+.tag.nb{background:#ffffffd9;color:#33535a;font-weight:500}
+@media(max-width:640px){#isle h2{font-size:1.2rem}#isle p{font-size:.95rem}#isle .row button{padding:0 .8rem;font-size:.95rem}}
+</style>
+<div id="isle"><h2>Kailua is one part of Oʻahu</h2><p>Wind, water, fish and birds cross every line on this map. When we care for Kailua, our neighbors feel it too.</p><div class="row"><span id="ties" role="group" aria-label="How Kailua is connected"></span><button id="back">Back to Kailua</button></div></div>
 <div id="dock"><div id="tabs" role="tablist" aria-label="Things to place"></div><div id="tray"></div></div>
 
 <style>
@@ -169,7 +182,7 @@ body.ride #top,body.ride #dock,body.ride #key,body.ride #say,body.ride #card,bod
 <section id="card" hidden aria-live="polite"></section>
 
 <div id="hello" class="veil"><div class="box"><h2>Aloha! Kailua needs you</h2>
-<p>Kailua is an ahupuaʻa. It runs from the mountains to the sea, and water connects it all.</p>
+<p>Kailua is an ahupuaʻa on the island of Oʻahu. It runs from the mountains to the sea, and water connects it all.</p>
 <p>But the land is tired and the bay is muddy. Put plants, water and people back where they belong.</p>
 <p>When all five places are healthy, Kailua will be ʻāina momona: land full of life!</p>
 <div class="row"><button class="go" id="how">Show me how to play</button><button class="go alt" id="start">Skip, I know how</button></div></div></div>
@@ -188,6 +201,7 @@ body.ride #top,body.ride #dock,body.ride #key,body.ride #say,body.ride #card,bod
 <div class="row"><button class="go alt" id="clear">New game</button></div>
 <h3>About the story</h3><p class="fine">The tired land at the start is a story, not a survey. The bare hills, muddy bay and gray town are exaggerated so children can see cause and effect, and real healing takes years. The numbers of plants and people are game rules.</p><p class="fine">The five clearing jobs are based on real issues, at approximate spots. The diversion is shared, not removed, because Waimānalo farmers rely on that water. The Kawainui levee is not a job here because it protects homes from floods. Children should never touch dumped rubbish, and the State’s mangrove days are for ages 18 and up.</p><p class="fine">People are doing this work in Kailua now, including Kauluakalana at Ulupō and Kawainui, and Hoʻokuaʻāina in Maunawili. They are not connected with this game.</p><h3>About the map</h3>
 <p class="fine">Heights are USGS elevation data, drawn 1.5 times taller than real life. The land boundary and streams come from the State of Hawaiʻi GIS. Edges between uka, kula and kai are approximate, and so are the reef line and the bay.</p>
+<p class="fine">The rest of Oʻahu uses the same elevation data, with moku and ahupuaʻa lines from State of Hawaiʻi GIS. It shows the shape of the land, not today’s towns and farms. The moving lines show how places are connected, not exact routes.</p>
 <p class="fine">“Long ago” is a picture to talk about, not a survey. It shows Kawainui as a fishpond of about 400 acres and leaves out the modern canals. Kaʻelepulu is drawn at today’s size.</p>
 <p class="fine">Only Native Hawaiian historic sites are pinned. Kukuipilau Heiau is left out because its location is restricted. Heiau are fixed on the map and cannot be placed like toys.</p>
 <p class="fine">The words have not yet been reviewed by a kumu or by Kailua families. Please check them before using this in class.</p>
@@ -196,5 +210,5 @@ body.ride #top,body.ride #dock,body.ride #key,body.ride #say,body.ride #card,bod
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script src="content.js?v=2"></script><script src="models.js?v=2"></script><script src="game.js?v=2"></script>
+<script src="content.js?v=3"></script><script src="models.js?v=3"></script><script src="game.js?v=3"></script>
 </body></html>

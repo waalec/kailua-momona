@@ -12,6 +12,10 @@ const SOURCES={
   water:'D. Esibill, ʻIke One o Kaʻelepulu, UH Mānoa capstone, on how Kailua’s water used to flow',
   origin:'Hawaiʻi DLNR and National Park Service plant lists (native plants and canoe plants)',
   clear:'DLNR and Hui o Koʻolaupoko (Aug 2026), State Water Commission filings (2025), City Environmental Services (2025 and 2026), Honolulu Star-Advertiser (Sept 2026)',
+  isle:'State of Hawaiʻi GIS, moku and ahupuaʻa boundaries',
+  rainlink:'Honolulu Board of Water Supply, “The Water Cycle”',
+  oopulink:'Hawaiʻi DLNR Division of Aquatic Resources, on the life cycle of ʻoʻopu',
+  aeolink:'USGS, “Hawaiian waterbird movement across a developed landscape” (2023), and DLNR on aeʻo',
   common:'Common usage'
 };
 // Short English meanings. These words can be tapped wherever they appear in a card.
@@ -173,3 +177,27 @@ const SITES={
   pipes:{area:'town',n:'Leaking pipes',e:'sewer pipes',m:'leak',after:'patch',at:[[630010,2367820],[630150,2367640],[630300,2367440]],do:'Tap each leak to seal it.',
     done:'No more leaks!',t:'Everyone needs a safe place for dirty water. When rain gets into sewer pipes, there is too much to clean and some spills out.',real:'Heavy rain led to spills at the Kailua treatment plant in 2025 and 2026. The City is making repairs.',ask:'How could rain gardens help the pipes?'}
 };
+
+// The island around Kailua. You can look, but the game is played only inside Kailua.
+const NEIGHBORS=[
+  {n:'Kāneʻohe',e:'our neighbor',at:[624300,2367600],s:'isle',t:'Kāneʻohe is the ahupuaʻa next door. The same mountains catch rain for both of us, and the same sea touches both our shores.'},
+  {n:'Waimānalo',e:'our neighbor',at:[633300,2360300],s:'clear',t:'Waimānalo is the ahupuaʻa next door. Some water from Maunawili goes there and helps farmers grow food.'},
+  {n:'Honolulu',e:'over the mountain',at:[621300,2359300],s:'isle',t:'Honolulu is on the other side of the Koʻolau. We share the ridge. Rain that lands up there can run down either side.'},
+  {n:'Waikīkī',e:'over the mountain',at:[627000,2356200],s:'isle',t:'The ahupuaʻa of Waikīkī is on the other side of the Koʻolau. It reaches all the way up to the ridge we share.'}
+];
+const MOKU=[
+  {n:'Koʻolaupoko',at:[618300,2371800],t:'Kailua is in this moku. So are Kāneʻohe, Waimānalo and other ahupuaʻa along this coast.'},
+  {n:'Koʻolauloa',at:[608600,2390500],t:'The next moku up the windward coast.'},{n:'Waialua',at:[594500,2383500],t:'The moku of the north shore.'},
+  {n:'Waiʻanae',at:[584000,2371500],t:'The moku on the leeward side, below Kaʻala, the tallest mountain on Oʻahu.'},{n:'ʻEwa',at:[602500,2366500],t:'The moku around Puʻuloa, which many people call Pearl Harbor.'},{n:'Kona',at:[622800,2353600],t:'The moku on the other side of the Koʻolau from Kailua. Honolulu and Waikīkī are here.'}
+];
+// How Kailua is tied to the rest of Oʻahu. path: east, north, height in metres. Drawn to show the idea, not exact routes.
+const LINKS=[
+  {id:'rain',n:'Wind and rain',c:'#ffffff',s:'rainlink',t:'Trade winds blow in from the sea. The Koʻolau push the wet air up, and it turns to rain. One ridge brings rain to many ahupuaʻa.',ask:'If the forest is healthy on both sides of the ridge, who gets more clean water?',
+    path:[[[637500,2371500,900],[631500,2366000,1700],[627200,2360800,1500]],[[632000,2378500,900],[626000,2372500,1700],[621200,2365300,1500]],[[643500,2365500,900],[638000,2361500,1500],[633500,2357800,1100]],[[626500,2386500,900],[620500,2380000,1700],[615000,2373800,1500]]]},
+  {id:'oopu',n:'ʻOʻopu',c:'#ffd23c',s:'oopulink',t:'Baby ʻoʻopu wash down the stream and out to sea. Months later they come in from the sea and climb a stream to grow up.',ask:'What happens to ʻoʻopu if a stream is blocked or muddy?',
+    path:[[[630300,2368900,150],[634500,2371500,700],[638500,2366500,700],[636300,2361200,150]],[[630300,2368900,150],[633800,2374200,900],[627800,2376200,900],[622600,2371600,150]]]},
+  {id:'aeo',n:'Aeʻo',c:'#ff9d7a',s:'aeolink',t:'Aeʻo fly from one wetland to another to find food and nest. Kawainui is one of the places they need.',ask:'Why do birds need more than one healthy wetland?',
+    path:[[[628900,2366500,200],[628500,2368800,1500],[629500,2370900,200]],[[628900,2366500,200],[626000,2369800,2000],[622800,2369900,200]]]},
+  {id:'wai',n:'Shared water',c:'#5fd0ff',s:'clear',t:'Since 1878, a ditch has carried water from Maunawili to farms in Waimānalo. What we do with water here changes life next door.',ask:'What is a fair way to share water?',
+    path:[[[628800,2361950,300],[631200,2361600,1100],[633800,2360400,200]]]}
+];

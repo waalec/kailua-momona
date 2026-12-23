@@ -5,7 +5,7 @@ const ICON={
   label:'<path d="M3 5h11l6 7-6 7H3z"/><path d="M7 12h6"/>',parts:'<path d="M2 20 9 6l4 7 3-4 6 11z"/>',places:'<path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.300"/>',
   schools:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V17c3 2.500 9 2.500 12 0v-5.500M22 9v6"/>',pencil:'<path d="M5 19l1-4.500L16 4.500l3.500 3.500L9.500 18z"/>',blocks:'<path d="M3.500 12.500h7.500v7.500H3.500zM13 12.500h7.500v7.500H13zM8.200 4h7.600v7H8.200z"/>',
   drop:'<path d="M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z"/>',labels:'<path d="M4 6h16M4 12h16M4 18h10"/>',
-  rain:'<path d="M7 13a4 4 0 1 1 1-7.900A5 5 0 0 1 17.500 7 3 3 0 0 1 17 13z"/><path d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>',undo:'<path d="M4 9h10a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>',home:'<path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="8"/>',snd:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/>',mute:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.200 9.300a2.900 2.900 0 1 1 4.200 2.700c-.9.5-1.400 1-1.400 2M12 17v.1"/>',fresh:'<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v5h-5"/>',grown:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>'};
+  rain:'<path d="M7 13a4 4 0 1 1 1-7.900A5 5 0 0 1 17.500 7 3 3 0 0 1 17 13z"/><path d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>',undo:'<path d="M4 9h10a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>',home:'<path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="8"/>',snd:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/>',mute:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.200 9.300a2.900 2.900 0 1 1 4.200 2.700c-.9.5-1.400 1-1.400 2M12 17v.1"/>',isle:'<path d="M3 14c2-5 5-8 9-8s6 3 9 8c-5 3-13 3-18 0z"/><path d="M14 9l2.500 5.500"/>',fresh:'<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v5h-5"/>',grown:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>'};
 const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 /* ---------- terrain ---------- */
@@ -101,17 +101,64 @@ function buildStreams(canal){
 }
 
 (async()=>{
-const data=await load(),land=buildLand(data);
+const isleP=Promise.all([fetch('island.json').then(q=>q.json()),fetch('island.bin').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()})]).catch(()=>null);
+const data=await load(),land=buildLand(data),isleD=await isleP;
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
-const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,2,900),mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,2,3200),mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 const ground=new THREE.Mesh(land.g,new THREE.MeshLambertMaterial({vertexColors:true})),wall=new THREE.Mesh(land.w,mat);ground.castShadow=ground.receiveShadow=true;sc.add(ground,wall);
 const creeks=buildStreams(0),canals=buildStreams(1);sc.add(creeks,canals);
 const sun=new THREE.DirectionalLight('#fff0d6',1.2);sun.position.set(95,80,25);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-85,right:85,top:85,bottom:-85,near:1,far:280});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.001;sun.shadow.normalBias=.2;
 const sky=()=>new THREE.HemisphereLight('#e2f0f7','#8a7a5c',.68);sc.add(sun,sky());
 let dirty=true;const redraw=sh=>{dirty=true;if(sh)R.shadowMap.needsUpdate=true};
-const repaint=()=>{land.paint();canals.visible=era==='now';const b=lin('#3f9fb8'),m=lin('#a5804f');creeks.material.color.copy(m).lerp(b,(HE(0)+HE(1))/2);canals.material.color.copy(m).lerp(b,(HE(1)+HE(3))/2);grow();redraw(true)};
+const repaint=()=>{land.paint();canals.visible=era==='now';const b=lin('#3f9fb8'),m=lin('#a5804f');isleMud();creeks.material.color.copy(m).lerp(b,(HE(0)+HE(1))/2);canals.material.color.copy(m).lerp(b,(HE(1)+HE(3))/2);grow();redraw(true)};
 
+/* ---------- the rest of Oʻahu: there to look at, not to play on ---------- */
+let isleOn=false,iAt=()=>-1,isleMud=()=>{};const isle=new THREE.Group(),isleArt=new THREE.Group();sc.add(isle);isle.add(isleArt);
+if(isleD){
+  const[J,buf]=isleD,X=J.x.map(e=>e2w(e,0)[0]),Y=J.y.map(n=>e2w(0,n)[1]),w=X.length,h=Y.length,N=w*h,hh=new Int16Array(buf,0,N),sd=new Int8Array(buf,N*2,N),sh=new Uint8Array(buf,N*3,N),ao=new Uint8Array(buf,N*4,N),EDGE=9;
+  const find=(A,v)=>{let a=0,b=A.length-1;while(b-a>1){const m=(a+b)>>1;if(A[m]<=v)a=m;else b=m}return a};
+  iAt=(x,z)=>{if(x<X[0]||z<Y[0]||x>X[w-1]||z>Y[h-1])return-1;const i=find(X,x),j=find(Y,z),s=(x-X[i])/(X[i+1]-X[i]),t=(z-Y[j])/(Y[j+1]-Y[j]),q=j*w+i;return((hh[q]*(1-s)+hh[q+1]*s)*(1-t)+(hh[q+w]*(1-s)+hh[q+w+1]*s)*t)/10*EX*U};
+  const mk=sea=>({P:[],M:[],C:[],I:[],id:new Int32Array(N).fill(-1),sea}),L=mk(0),A=mk(1),t1=new THREE.Color(),haze=lin('#a9c4bd');
+  const vert=(B,q)=>{if(B.id[q]>=0)return B.id[q];const i=q%w,j=(q-i)/w,a=Math.max(0,i-1),b=Math.min(w-1,i+1),u=Math.max(0,j-1),v=Math.min(h-1,j+1),gx=(hh[j*w+b]-hh[j*w+a])/10*EX*U/(X[b]-X[a]),gy=(hh[v*w+i]-hh[u*w+i])/10*EX*U/(Y[v]-Y[u]),l=Math.hypot(gx,1,gy);
+    B.P.push(X[i],sh[q]&&B.sea?-.02:hh[q]/10*EX*U,Y[j]);
+    if(B.sea){const d=sh[q]*40;t1.copy(COL.near).lerp(COL.far,Math.min(1,Math.pow(d/1500,.7)));const f=Math.min(1,Math.max(0,(d-3500)/4500));B.C.push(t1.r,t1.g,t1.b,1-f*f*(3-2*f))}
+    else{B.M.push(-gx/l,1/l,-gy/l);const m=hh[q]/10;tint(m,Math.hypot(gx,gy)/EX,t1);if(m<3&&sh[q]===0&&m<1.5)t1.lerp(COL.sand,.5);t1.multiplyScalar(.35+.65*Math.pow(ao[q]/99,1.6)).lerp(haze,.24);B.C.push(t1.r,t1.g,t1.b)}
+    return B.id[q]=B.P.length/3-1};
+  const inn=q=>sd[q]>EDGE,cut=(B,a,b)=>{const t=(EDGE-sd[a])/(sd[b]-sd[a]),u=vert(B,a),v=vert(B,b),n=B.P.length/3,m=B.sea?4:3;for(let k=0;k<3;k++)B.P.push(B.P[u*3+k]+(B.P[v*3+k]-B.P[u*3+k])*t);B.P[n*3+1]=B.sea?-.02:Math.max(-.02,hAt(B.P[n*3],B.P[n*3+2])-.03);
+    if(!B.sea)for(let k=0;k<3;k++)B.M.push(B.M[u*3+k]);for(let k=0;k<m;k++)B.C.push(B.C[u*m+k]);return n};
+  const tri=(...q)=>{const B=q.every(k=>sh[k]>0)?A:L;if(B.sea&&q.every(k=>sh[k]>=200))return;const n=q.filter(k=>!inn(k)).length;if(!n)return;if(n===3){B.I.push(vert(B,q[0]),vert(B,q[1]),vert(B,q[2]));return}
+    while(!(n===1?!inn(q[0]):inn(q[0])))q.push(q.shift());const[a,b,d]=q;if(n===1)B.I.push(vert(B,a),cut(B,a,b),cut(B,a,d));else{const e=cut(B,b,a),f=cut(B,d,a);B.I.push(vert(B,b),vert(B,d),e,vert(B,d),f,e)}};
+  for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i;tri(a,a+w,a+1);tri(a+1,a+w,a+w+1)}
+  const geo=B=>{const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(B.P,3));if(!B.sea)o.setAttribute('normal',new THREE.Float32BufferAttribute(B.M,3));o.setAttribute('color',new THREE.Float32BufferAttribute(B.C,B.sea?4:3));o.setIndex(B.I);return o};
+  const seaG=geo(A),seaM=new THREE.Mesh(seaG,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true}));seaM.renderOrder=-1;
+  isle.add(new THREE.Mesh(geo(L),new THREE.MeshLambertMaterial({vertexColors:true})),seaM);
+  // mud from Kailua does not stop at the line: it spreads into the sea next door
+  const sp=seaG.attributes.position.array,sc_=seaG.attributes.color.array,base0=sc_.slice(),[bx,bz]=e2w(632600,2368000),nearV=[];for(let i=0;i<sp.length/3;i++){const d=Math.hypot(sp[i*3]-bx,sp[i*3+2]-bz);if(d<70)nearV.push([i,Math.pow(1-d/70,1.4)*.8])}
+  let was=-1;isleMud=()=>{const m=1-HE(4);if(m===was)return;was=m;for(const[i,k]of nearV)for(let a=0;a<3;a++)sc_[i*4+a]=base0[i*4+a]+([COL.mud.r,COL.mud.g,COL.mud.b][a]-base0[i*4+a])*k*m;seaG.attributes.color.needsUpdate=true};
+  // boundary lines, laid over the land
+  const strip=(lines,wd,col,lift,op=1)=>{const p=[],I=[];for(const a of lines){const pts=[];for(let i=0;i<a.length;i++){if(i){const[u,v]=a[i-1],[s,t]=a[i],n=Math.max(1,Math.ceil(Math.hypot(s-u,t-v)/2));for(let k=1;k<=n;k++)pts.push([u+(s-u)*k/n,v+(t-v)*k/n])}else pts.push(a[0])}
+      const b=p.length/3;pts.forEach(([x,z],i)=>{const u=pts[Math.max(0,i-1)],v=pts[Math.min(pts.length-1,i+1)],l=Math.hypot(v[0]-u[0],v[1]-u[1])||1,nx=-(v[1]-u[1])/l*wd,nz=(v[0]-u[0])/l*wd,y=Math.max(0,iAt(x,z),iAt(x+nx,z+nz),iAt(x-nx,z-nz))+lift;p.push(x+nx,y,z+nz,x-nx,y,z-nz);if(i){const k=b+i*2;I.push(k-2,k-1,k,k-1,k+1,k)}})}
+    const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setIndex(I);return new THREE.Mesh(o,new THREE.MeshBasicMaterial({color:lin(col),side:THREE.DoubleSide,transparent:op<1,opacity:op}))};
+  const un=l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(e2w(l[i],l[i+1]));return o},ring=G.boundary_m.map(([x,y])=>[(x-cx)*U,(y-cy)*U]);
+  isleArt.add(strip(J.ahu.map(un),.35,'#f4f7ea',.35,.45),strip(J.moku.map(un),1,'#ffffff',.6,.9),strip([ring],1.5,'#ffc93c',.8));
+  isle.add(strip([ring],.16,'#ffc93c',.16));
+}
+// how places are tied together: lines with beads that travel along them
+const ties={};let tie=null;for(const l of LINKS){const o=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:lin(l.c)});o.visible=false;o.runs=l.path.map(p=>{const v=new THREE.CatmullRomCurve3(p.map(([e,n,y])=>{const[x,z]=e2w(e,n);return new THREE.Vector3(x,y*EX*U,z)}));o.add(new THREE.Mesh(new THREE.TubeGeometry(v,40,.42,6),m));
+    const end=new THREE.Mesh(new THREE.ConeGeometry(1.7,4,14),m);end.position.copy(v.getPoint(1));end.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.getTangent(1));o.add(end);const b=[0,1,2].map(()=>{const q=new THREE.Mesh(new THREE.SphereGeometry(1.15,12,8),m);o.add(q);return q});return{v,b}});isleArt.add(o);ties[l.id]=o}
+const stepTie=now=>{if(!tie)return;for(const q of ties[tie].runs)q.b.forEach((b,i)=>b.position.copy(q.v.getPoint(calm?(i+.7)/3.6:((now/5200+i/3)%1))));if(!calm)dirty=true};
+const isleC=()=>{const[x,z]=e2w(608500,2374500);return new THREE.Vector3(x,0,z)};
+const free=()=>{const b=$('#hello').hidden?null:$('#hello .box').getBoundingClientRect(),l=innerWidth>innerHeight&&innerWidth>800;return b?l?{l:b.right,t:0,r:innerWidth,b:innerHeight}:{l:0,t:0,r:innerWidth,b:b.top}:{l:0,t:innerWidth<641?90:20,r:tie&&innerWidth>640&&!$('#card').hidden?$('#card').getBoundingClientRect().left:innerWidth,b:tie&&innerWidth<641&&!$('#card').hidden?$('#card').getBoundingClientRect().top:dockTop()}};
+const NEAR={rain:[629000,2370000,290],oopu:[630300,2368200,190],aeo:[627000,2368000,130],wai:[631200,2362600,110]};let isleT=isleC();
+function isleCam(smooth){oc.maxDistance=2600;const p=cam.position.clone(),a=oc.target.clone(),v=NEAR[tie],[wx,wy]=v?[v[2],v[2]*.75]:[760,430],f=free(),d=Math.max(wx/(f.r-f.l),wy/Math.max(120,f.b-f.t))*innerHeight/(2*Math.tan(Math.PI/12))*1.02;
+  isleT=isleC();if(v){const[x,z]=e2w(v[0],v[1]);isleT.set(x,0,z)}fly.on=0;oc.target.copy(isleT);cam.position.set(.36,.8,-.6).normalize().multiplyScalar(d).add(isleT);oc.update();
+  if(smooth&&!calm){Object.assign(fly,{on:1,d:1400,t:performance.now(),a,b:isleT.clone(),p,q:cam.position.clone()});cam.position.copy(p);oc.target.copy(a)}else offset(true);moved=false;dirty=true}
+function showIsle(){if(inVR||!isleD)return;if(riding)endRide(false);endTour();hush();arm(null);closeCard();isleOn=true;isleArt.visible=true;document.body.classList.add('isl');setTie(null);refit();isleCam()}
+function hideIsle(go){if(!isleOn)return;isleOn=false;tie=null;isleArt.visible=false;document.body.classList.remove('isl');closeCard();refit();if(go)goHome(true)}
+function setTie(id){tie=id;for(const k in ties)ties[k].visible=k===id;document.querySelectorAll('#ties button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===id));if(!id){closeCard();if(isleOn)isleCam(true);return}
+  const l=LINKS.find(l=>l.id===id);closeCard();base(l.n);card.append(el('p','t',l.t),el('p','real',l.ask),el('p','s','From: '+SOURCES[l.s]));isleCam(true)}
+isleArt.visible=false;
 /* ---------- pictures for the tray ---------- */
 const pics={};
 {const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(160,160);r.outputEncoding=THREE.sRGBEncoding;const s=new THREE.Scene(),l=new THREE.DirectionalLight('#fff0d6',1.1);l.position.set(3,5,4);s.add(l,sky());const v=new THREE.PerspectiveCamera(28,1,.1,50);
@@ -122,22 +169,22 @@ const pics={};
 const oc=new THREE.OrbitControls(cam,cv);oc.enableDamping=!calm;oc.dampingFactor=.1;oc.maxPolarAngle=1.42;oc.minDistance=14;oc.maxDistance=420;oc.screenSpacePanning=false;oc.addEventListener('change',()=>dirty=true);
 const vo={x:0,y:0,tx:0,ty:0};let moved=false,big=false,riding=null,inVR=false;
 const RS=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)/16;
-const dockTop=()=>document.body.classList.contains('ride')?innerHeight:innerHeight-$('#dock').getBoundingClientRect().height;
+const dockTop=()=>document.body.classList.contains('ride')?innerHeight:innerHeight-$(isleOn?'#isle':'#dock').getBoundingClientRect().height;
 const tourTop=()=>{const e=$('#tour');return!e.hidden&&!document.body.classList.contains('ride')?Math.min(e.getBoundingClientRect().bottom,innerHeight*.5):0}; // the tutorial box sits over the top of the map
 const freeBot=()=>innerWidth<641&&tourTop()&&!$('#say').hidden?$('#say').getBoundingClientRect().top:dockTop();
 const offset=now=>{ // how far to slide the picture so panels do not cover it
-  vo.ty=(innerHeight-freeBot()-tourTop())/2;vo.tx=!$('#card').hidden&&innerWidth>900?$('#card').getBoundingClientRect().width/2:0;if(document.body.classList.contains('ride')){vo.tx=0;vo.ty=innerHeight*.09}
+  if(isleOn){const f=free();vo.tx=(innerWidth-f.l-f.r)/2;vo.ty=(innerHeight-f.t-f.b)/2}else{vo.ty=(innerHeight-freeBot()-tourTop())/2;vo.tx=!$('#card').hidden&&innerWidth>900?$('#card').getBoundingClientRect().width/2:0}if(document.body.classList.contains('ride')){vo.tx=0;vo.ty=innerHeight*.09}
   const k=now||calm?1:.14;if(Math.abs(vo.tx-vo.x)+Math.abs(vo.ty-vo.y)<.4&&!now)return;vo.x+=(vo.tx-vo.x)*k;vo.y+=(vo.ty-vo.y)*k;cam.setViewOffset(innerWidth,innerHeight,vo.x,vo.y,innerWidth,innerHeight);dirty=true};
 const homeD=()=>{const vis=dockTop()-30-tourTop(),side=innerWidth<641?16:innerWidth<innerHeight?90*RS():300*RS();return Math.max(214*.81*innerHeight/vis,214*.82*innerHeight/(innerWidth-side))};
-const goHome=()=>{fly.on=0;oc.target.set(3,0,3);cam.position.set(.5,.72,-.62).normalize().multiplyScalar(homeD()).add(oc.target);offset(true);oc.update();moved=false;dirty=true};
+const goHome=smooth=>{if(isleOn){isleCam();return}if(smooth&&!calm){const p=cam.position.clone(),t=oc.target.clone();goHome();Object.assign(fly,{on:1,d:2600,t:performance.now(),a:t,b:oc.target.clone(),p,q:cam.position.clone()});cam.position.copy(p);oc.target.copy(t);moved=false;return}fly.on=0;oc.target.set(3,0,3);cam.position.set(.5,.72,-.62).normalize().multiplyScalar(homeD()).add(oc.target);offset(true);oc.update();moved=false;dirty=true};
 const fly={on:0};
 oc.addEventListener('start',()=>{moved=true;fly.on=0});
-const scaleUI=()=>{const w=innerWidth,h=innerHeight,b=w<641?16:Math.max(16,Math.min(w/58,h/54,24));document.documentElement.style.fontSize=(big&&w>640?Math.min(b*1.4,h/30,34):b).toFixed(2)+'px';document.documentElement.style.setProperty('--dock',$('#dock').getBoundingClientRect().height+'px');document.documentElement.style.setProperty('--side',$('#side').getBoundingClientRect().height+'px');for(const t of tags)t.w=t.h=t.W=0};
+const scaleUI=()=>{const w=innerWidth,h=innerHeight,b=w<641?16:Math.max(16,Math.min(w/58,h/54,24));document.documentElement.style.fontSize=(big&&w>640?Math.min(b*1.4,h/30,34):b).toFixed(2)+'px';document.documentElement.style.setProperty('--dock',$(isleOn?'#isle':'#dock').getBoundingClientRect().height+'px');document.documentElement.style.setProperty('--side',$('#side').getBoundingClientRect().height+'px');for(const t of tags)t.w=t.h=t.W=0};
 const size=()=>{if(inVR)return;scaleUI();fits();R.setPixelRatio(Math.min(1.75,devicePixelRatio));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();offset(true);if(!moved&&!riding)goHome();dirty=true};
 const fits=()=>{const t=$('#tray');t.classList.toggle('fits',t.scrollWidth<=t.clientWidth+4)};
 const refit=()=>{if(inVR)return;scaleUI();fits();if(!moved&&!riding)goHome();dirty=true};
 addEventListener('resize',size);
-const spin=(dt,dp,f)=>{moved=true;const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(oc.target));s.theta+=dt;s.phi=Math.min(1.42,Math.max(.05,s.phi+dp));s.radius=Math.min(420,Math.max(14,s.radius*f));cam.position.setFromSpherical(s).add(oc.target);oc.update();dirty=true};
+const spin=(dt,dp,f)=>{moved=true;const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(oc.target));s.theta+=dt;s.phi=Math.min(1.42,Math.max(.05,s.phi+dp));s.radius=Math.min(oc.maxDistance,Math.max(14,s.radius*f));cam.position.setFromSpherical(s).add(oc.target);oc.update();dirty=true};
 cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0,1],ArrowRight:[.12,0,1],ArrowUp:[0,-.08,1],ArrowDown:[0,.08,1],'+':[0,0,.88],'=':[0,0,.88],'-':[0,0,1.14]}[e.key];if(k){e.preventDefault();spin(...k)}else if(e.key==='Escape')arm(null)});
 
 /* ---------- finding the spot under a finger ---------- */
@@ -145,7 +192,7 @@ const ray=new THREE.Raycaster(),nd=new THREE.Vector2();
 const aim=(x,y)=>{nd.set(x/innerWidth*2-1,1-y/innerHeight*2);ray.setFromCamera(nd,cam)};
 const spot=(x,y)=>{aim(x,y);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>=0)return null;
   let t=Math.max(0,(15-o.y)/d.y),last=t;const end=(-1-o.y)/d.y,st=Math.max(.15,Math.min(.5,(end-t)/400));
-  for(;t<=end;last=t,t+=st){const X=o.x+d.x*t,Zz=o.z+d.z*t;if(inside(X,Zz)&&o.y+d.y*t<=hAt(X,Zz)){let a=last,b=t;for(let i=0;i<10;i++){const m=(a+b)/2;if(o.y+d.y*m<=hAt(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}const px=o.x+d.x*b,pz=o.z+d.z*b;return inside(px,pz)?{x:px,z:pz}:null}}
+  for(;t<=end;last=t,t+=st){const X=o.x+d.x*t,Zz=o.z+d.z*t;if(!inside(X,Zz)&&o.y+d.y*t<iAt(X,Zz)-.4&&cell(X,Zz)<0)return null;if(inside(X,Zz)&&o.y+d.y*t<=hAt(X,Zz)){let a=last,b=t;for(let i=0;i<10;i++){const m=(a+b)/2;if(o.y+d.y*m<=hAt(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}const px=o.x+d.x*b,pz=o.z+d.z*b;return inside(px,pz)?{x:px,z:pz}:null}}
   return null};
 
 /* ---------- life that comes back by itself ---------- */
@@ -247,17 +294,20 @@ const court=new THREE.Mesh(MODELS('court'),mat);{const[x,z]=e2w(...KRC.at);court
 const pins=SCHOOLS.map(p=>{const[x,z]=e2w(...p.at),b=el('button','sch'+(p.pre?' pre':'')),kind=p.pre?'preschool':'elementary school';b.innerHTML=svg(p.pre?'blocks':'pencil');b.setAttribute('aria-label',p.n+', '+kind);
   b.onclick=()=>openInfo({n:p.n,e:kind,s:'schools',t:'Kids learn and play here. How could this school help the rain soak in?'});$('#tags').append(b);return{b,at:new THREE.Vector3(x,hAt(x,z)+.15,z)}});
 function layPins(){
-  const on=schoolsOn&&era==='now',size=Math.round(RS()*Math.max(20,Math.min(36,3600/cam.position.distanceTo(oc.target)))),bot=dockTop(),P=[];
+  const on=schoolsOn&&era==='now'&&!isleOn,size=Math.round(RS()*Math.max(20,Math.min(36,3600/cam.position.distanceTo(oc.target)))),bot=dockTop(),P=[];
   $('#kl').hidden=!on;
   for(const p of pins){v3.copy(p.at).project(cam);const x=(v3.x+1)/2*innerWidth,y=(1-v3.y)/2*innerHeight,ok=on&&v3.z<1&&x>0&&x<innerWidth&&y>0&&y<bot-size/2;if(p.ok!==ok){p.ok=ok;p.b.style.visibility=ok?'':'hidden'}if(ok)P.push({p,x,y})}
   const gap=size*.92;for(let k=0;k<10;k++)for(let i=0;i<P.length;i++)for(let j=0;j<i;j++){const a=P[i],b=P[j];let dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<gap){if(d<.01){dx=1;dy=0;d=1}const m=(gap-d)/2;a.x+=dx/d*m;a.y+=dy/d*m;b.x-=dx/d*m;b.y-=dy/d*m}}
   return P.map(({p,x,y})=>{p.b.style.width=p.b.style.height=size+'px';p.b.style.transform=`translate(${(x-size/2).toFixed(1)}px,${(y-size/2).toFixed(1)}px)`;return[x-size/2,y-size/2,x+size/2,y+size/2]});
 }
 PLACES.forEach(p=>fixed(p,p.big?'big':p.reg?'reg':'',p.big?0:p.reg?1:3,()=>(p.big||placesOn)&&(era==='now'||!p.now)));
+const isleTag=(p,cls,rank,isl,f)=>{const[x,z]=e2w(...p.at),t=mkTag(cls,p.n,f,rank);t.at=new THREE.Vector3(x,Math.max(0,iAt(x,z)),z);t.isl=isl;return t};
+if(isleD){isleTag({n:'Kailua',at:[629600,2364500]},'big',-2,2,()=>hideIsle(true)).b.append(el('small','','we are here'));tags[tags.length-1].en=1;
+  MOKU.forEach(p=>isleTag(p,'part',1,2,()=>openInfo({...p,e:'a moku, or district',s:'isle'})));NEIGHBORS.forEach(p=>{const t=isleTag(p,'nb',5,1,()=>openInfo(p));t.b.setAttribute('aria-label',p.n+', '+p.e)})}
 function layTags(){
-  const used=[],more=[],dots=layPins(),dt=dockTop(),pan=['#ttl','#top .seg','#path','#side','#key','#card','#say','#tour'].map(q=>$(q)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
+  const used=[],more=[],dots=layPins(),dt=dockTop(),pan=['#ttl','#top .seg','#path','#side','#key','#card','#say','#tour','#hello .box'].map(q=>$(q)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
   for(const t of[...tags].sort((a,b)=>a.rank-b.rank)){
-    let ok=t.at&&(!t.on||t.on());
+    let ok=t.at&&(isleOn?!!t.isl:t.isl!==2)&&(!t.on||t.on());
     if(ok){if(!t.w)t.b.classList.remove('two');v3.copy(t.at);v3.y+=t.rank===0?1.6:t.cls==='krc'?0:.5;v3.project(cam);
       const w=t.w||(t.w=t.b.offsetWidth||80),h=t.h||(t.h=t.b.offsetHeight||26),side=t.cls==='krc',px=(v3.x+1)/2*innerWidth,py=(1-v3.y)/2*innerHeight,narrow=innerWidth<=640,
         // the club's name sits beside its court so it does not cover the labels above
@@ -374,10 +424,11 @@ const hit=(x,y,touch)=>{aim(x,y);const vis=[...items.values()].filter(i=>i.mesh&
   if(!touch)return null;let best=null,bd=30; // a finger may land just beside a small thing
   for(const i of vis){v3.copy(i.pos);v3.y+=1.4;v3.project(cam);const d=Math.hypot((v3.x+1)/2*innerWidth-x,(1-v3.y)/2*innerHeight-y);if(v3.z<1&&d<bd){bd=d;best=i.id}}return best};
 let tap=null;
+const outside=()=>{sound('soft');const k=armed,q=quest,n=q&&AREAS[AI[q.id]].needs[q.i],h=q&&state.have[q.id][q.i];drawSay('That is outside Kailua','Our kuleana is inside the yellow line. Try there.','bad',{pic:k&&k!=='label'?k:null,count:q?`${h.h}/${h.c}`:'',n:q?n:null})};
 const siteHit=(x,y,touch)=>{if(era!=='now')return null;aim(x,y);const on=junk.filter(j=>j.m.visible);let h=ray.intersectObjects(on.map(j=>j.m))[0];if(h){const s=spot(x,y);if(!s||new THREE.Vector3(s.x,hAt(s.x,s.z),s.z).distanceTo(cam.position)>=h.distance-2)return on.find(j=>j.m===h.object)}
   let best=null,bd=touch?38:16;for(const j of on){v3.copy(j.m.position);v3.y+=.8;v3.project(cam);const d=Math.hypot((v3.x+1)/2*innerWidth-x,(1-v3.y)/2*innerHeight-y);if(v3.z<1&&d<bd){bd=d;best=j}}return best};
-cv.addEventListener('pointerdown',e=>{tap={x:e.clientX,y:e.clientY};const id=hit(e.clientX,e.clientY,e.pointerType==='touch');if(id&&!armed){if(locked()){openItem(id);return}e.stopImmediatePropagation();cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);startDrag(e,{id})}},true);
-cv.addEventListener('pointerup',e=>{if(!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8||(drag&&drag.id))return;const jk=!armed&&siteHit(e.clientX,e.clientY,e.pointerType==='touch');if(jk){clearOne(jk);return}if(armed){const p=spot(e.clientX,e.clientY);if(p){const k=armed;const q=quest;if(!q)arm(null);putNew(k,p)}}else if(!hit(e.clientX,e.clientY,e.pointerType==='touch'))closeCard()});
+cv.addEventListener('pointerdown',e=>{if(isleOn){tap=null;return}tap={x:e.clientX,y:e.clientY};const id=hit(e.clientX,e.clientY,e.pointerType==='touch');if(id&&!armed){if(locked()){openItem(id);return}e.stopImmediatePropagation();cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);startDrag(e,{id})}},true);
+cv.addEventListener('pointerup',e=>{if(!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8||(drag&&drag.id))return;const jk=!armed&&siteHit(e.clientX,e.clientY,e.pointerType==='touch');if(jk){clearOne(jk);return}if(armed){const p=spot(e.clientX,e.clientY);if(!p)outside();if(p){const k=armed;const q=quest;if(!q)arm(null);putNew(k,p)}}else if(!hit(e.clientX,e.clientY,e.pointerType==='touch'))closeCard()});
 for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>e.preventDefault(),{passive:false}); // no page zoom on iPad
 cv.addEventListener('webglcontextrestored',()=>redraw(true));
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -416,7 +467,7 @@ const stepRain=now=>{const t=(now-rain.t)/1000;let i=0;
   drops.count=i;drops.instanceMatrix.needsUpdate=true;clouds.children.forEach((b,k)=>b.position.x+=Math.sin(t+k)*.003);dirty=true;if(t>14){rain=null;clouds.visible=drops.visible=false;if(card.querySelector('h2')&&card.querySelector('h2').textContent==='Ua'||card.hidden)rained()}};
 
 /* ---------- the path from mauka to makai ---------- */
-const flyTo=(e,n,d)=>{moved=true;const[x,z]=e2w(e,n),to=new THREE.Vector3(x,0,z),k=d*(innerWidth<640?1.5:1)*Math.max(.9,.78*innerHeight/dockTop()),off=new THREE.Vector3(.45,.66,-.6).normalize().multiplyScalar(k);if(calm){oc.target.copy(to);cam.position.copy(to).add(off);oc.update();dirty=true}else Object.assign(fly,{on:1,t:performance.now(),a:oc.target.clone(),b:to,p:cam.position.clone(),q:to.clone().add(off)})};
+const flyTo=(e,n,d)=>{moved=true;const[x,z]=e2w(e,n),to=new THREE.Vector3(x,0,z),k=d*(innerWidth<640?1.5:1)*Math.max(.9,.78*innerHeight/dockTop()),off=new THREE.Vector3(.45,.66,-.6).normalize().multiplyScalar(k);if(calm){oc.target.copy(to);cam.position.copy(to).add(off);oc.update();dirty=true}else Object.assign(fly,{on:1,d:cam.position.length()>450?2600:1300,t:performance.now(),a:oc.target.clone(),b:to,p:cam.position.clone(),q:to.clone().add(off)})};
 const ringSvg=(p,done)=>`<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--soft)" stroke-width="7"/><circle cx="22" cy="22" r="18" fill="none" opacity="${p?1:0}" stroke="${done?'#2fa866':'#2f95b8'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(p*113.1).toFixed(1)} 200" transform="rotate(-90 22 22)"/>${done?'<path d="M14 23l6 6 11-13" fill="none" stroke="#2fa866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M22 11c4 5.500 6.500 8.500 6.500 12a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-12z" fill="#2f95b8" opacity="'+(.25+p*.75).toFixed(2)+'"/>'}</svg>`;
 const pb={};AREAS.forEach(a=>{const b=el('button','step');b.onclick=()=>visit(a.id);$('#path').append(b);pb[a.id]=b});
 function paths(){AREAS.forEach((a,i)=>{const b=pb[a.id],h=state.have[a.id]||[],n=h.reduce((s,x)=>s+x.h,0),c=h.reduce((s,x)=>s+x.c,0);b.innerHTML=ringSvg(state.prog[i],state.done[a.id]);const nm=el('span','',a.n);nm.append(el('small','',a.e));b.append(nm);b.setAttribute('aria-label',`${a.n}, ${a.e}: ${n} of ${c}${state.done[a.id]?', healthy':''}`)});if(showing)areaCard(showing);homeStat()}
@@ -424,10 +475,10 @@ let showing=null;
 function areaCard(id){const a=AREAS[AI[id]];hush();closeCard();showing=id;base(a.n,a.e);card.append(el('p','t',state.done[id]?a.well:a.sick));
   const ul=el('div','need');a.needs.forEach((n,i)=>{const s=state.have[id][i],ok=s.h>=s.c,r=el(n.clean?'div':'button','nr'+(ok?' ok':''));if(n.k||n.clear){const im=el('img');im.src=pics[n.pic||n.k[0]];im.alt='';r.append(im);r.onclick=()=>n.clear?goSite(n.clear):startQuest(id,i)}else{const d=el('span','im');d.innerHTML=ringSvg(s.h/s.c,ok);r.append(d)}
     const t=el('span','tx',n.t);if(n.who)t.prepend(el('b','','Kuleana: '));if(s.over)t.append(' (too many! remove one)');if(n.e)t.append(el('small','',(n.who?'responsibility: ':'')+n.e));r.append(t,el('b','ct',ok?'✓':`${s.h}/${s.c}`));ul.append(r)});card.append(ul)}
-function visit(id){flyTo(...AREAS[AI[id]].look);areaCard(id);dirty=true}
+function visit(id){hideIsle();flyTo(...AREAS[AI[id]].look);areaCard(id);dirty=true}
 function healed(a){hush();arm(null);sound('chime');flyTo(...a.look);closeCard();base(a.n+' is healthy!');card.append(el('p','t',a.well),el('p','yes',a.back));const nx=AREAS.find(x=>!state.done[x.id]);if(nx){const b=el('button','go',`Next: ${nx.n}`);b.style.marginTop='.75rem';b.onclick=()=>visit(nx.id);card.append(b)}dirty=true}
 function finale(){hush();arm(null);sound('win');moved=false;goHome();closeCard();base('ʻĀina momona!','land full of life');
-  card.append(el('p','t','You did it! From uka to kai, Kailua can feed and care for everyone again.'),el('p','t','It stays this way only if people keep up their kuleana. What is yours? How could you help rain soak in at home or school?'));
+  card.append(el('p','t','You did it! From uka to kai, Kailua can feed and care for everyone again.'),el('p','t','It stays this way only if people keep up their kuleana. What is yours? How could you help rain soak in at home or school?'));{const b=el('button','go','Who else did we help?');b.style.marginTop='.75rem';b.onclick=()=>showIsle();card.append(b)}
   if(!locked()){const b=el('button','go','Put our promise on the map');b.style.marginTop='.75rem';b.onclick=()=>{closeCard();promise=1;arm('label')};const g=el('button','go','New game');g.style.cssText='margin:.75rem 0 0 .5rem;background:var(--soft);color:var(--ink)';g.onclick=()=>askFresh();card.append(b,g)}dirty=true}
 let promise=0;
 
@@ -443,19 +494,20 @@ pill('labels','Labels',()=>{closeCard();base('Labels','show or hide');const w=el
 pill('grown','Teacher',()=>$('#grown').hidden=false);
 pill('snd','Sound on',()=>setSound(!soundOn));
 pill('help','How to play',()=>startTour());
+pill('isle','See Oʻahu',()=>showIsle()).classList.add('new');
 pill('fresh','New game',()=>askFresh()).classList.add('new');
 $('#side').children[0].classList.add('main');
 const setEra=e=>{era=e;court.visible=e==='now';bow.visible=state.all&&e==='now';$('#ago').setAttribute('aria-pressed',e==='ago');$('#now').setAttribute('aria-pressed',e==='now');closeCard();arm(null);for(const it of items.values())place(it);siteLook();tray();repaint()};
 $('#ago').onclick=()=>setEra('ago');$('#now').onclick=()=>setEra('now');
 const begin=()=>{$('#hello').hidden=true;try{localStorage.setItem(SEEN,'1')}catch{}wake()};
 $('#how').onclick=()=>startTour();
-$('#start').onclick=()=>{begin();if(!state.all)visit((AREAS.find(a=>!state.done[a.id])||AREAS[0]).id)};
+$('#start').onclick=()=>{begin();hideIsle(true);if(!state.all)visit((AREAS.find(a=>!state.done[a.id])||AREAS[0]).id)};
 $('#gx').onclick=()=>$('#grown').hidden=true;
 // new game: clear the land, then go back to the welcome screen. Undo brings the last game back.
 const askFresh=()=>{if(locked())return;if(busyA){stat('Still placing things. Try again in a moment.');return}$('#fresh').hidden=false;$('#yes').focus()};
 $('#clear').onclick=()=>askFresh();
 $('#no').onclick=()=>$('#fresh').hidden=true;
-const restore=async old=>{state.first=true;for(const[id,d]of old)put(id,d);judge();state.first=false;$('#hello').hidden=true;for(const[id,d]of old){if(!items.has(id))continue;write(id,d)}};
+const restore=async old=>{state.first=true;for(const[id,d]of old)put(id,d);judge();state.first=false;$('#hello').hidden=true;hideIsle(true);for(const[id,d]of old){if(!items.has(id))continue;write(id,d)}};
 $('#yes').onclick=async()=>{if(locked())return;$('#fresh').hidden=$('#grown').hidden=true;hush();clearTimeout(wait);if(rain){rain=null;clouds.visible=drops.visible=false}
   const old=[...items].map(([id,it])=>[id,{...it.d}]);undo.length=0;B.undo.disabled=true;for(const[id]of old)drop(id);if(old.length)did(()=>restore(old));
   endTour();setEra('now');goHome();hello();};
@@ -498,7 +550,7 @@ bead.add(new THREE.Mesh(new THREE.SphereGeometry(.42,24,18),beadM));{const c=new
 bead.visible=false;sc.add(bead);
 const beadA=new THREE.Color('#3fb0ee'),beadB=new THREE.Color('#7a4517');
 function startRide(){
-  if(riding||inVR)return;wake();hush();closeCard();arm(null);if(rain){rain=null;clouds.visible=drops.visible=false}
+  hideIsle();  if(riding||inVR)return;wake();hush();closeCard();arm(null);if(rain){rain=null;clouds.visible=drops.visible=false}
   const pts=ROUTES[era].map(p=>{const[x,z]=e2w(...p);return new THREE.Vector3(x,hAt(x,z)+.55,z)});
   riding={t:performance.now(),line:new THREE.CatmullRomCurve3(pts,false,'centripetal'),i:-1,mud:0,keep:{p:cam.position.clone(),t:oc.target.clone()},len:calm?30000:50000,cam:null};riding.line.arcLengthDivisions=600;
   document.body.classList.add('ride');$('#cap').hidden=false;oc.enabled=false;bead.visible=true;offset(true);swell(rainG||{gain:{}},.05,2);swell(brookG||{gain:{}},.05,6);dirty=true}
@@ -527,7 +579,7 @@ $('#stop').onclick=()=>endRide(false);
 /* ---------- finish for us: fills in whatever is still missing ---------- */
 let busyA=0;
 async function assist(){
-  if(busyA||locked())return;busyA=1;mute=1;hush();closeCard();if(era==='ago')setEra('now');moved=false;goHome();
+  if(busyA||locked())return;busyA=1;mute=1;hideIsle();hush();closeCard();if(era==='ago')setEra('now');moved=false;goHome();
   const cells=[];for(let q=0;q<W*H;q++)if(S[q]>30)cells.push(q);
   for(const A of AREAS)for(const[i,n]of A.needs.entries()){if(n.clear)for(const j of junk.filter(j=>j.s===n.clear&&!items.has(j.id))){save(j.id,{k:'clear',site:j.s,i:j.i,e:0,n:0,t:Date.now()});judge();sound('crunch');await new Promise(f=>setTimeout(f,calm?2:110))}
     if(!n.k)continue;for(let t=0;t<14&&state.have[A.id][i].h<state.have[A.id][i].c;t++){
@@ -544,13 +596,13 @@ addEventListener('keydown',e=>{if(/INPUT/.test((e.target||{}).tagName))return;
 let TR=null;const tourBox=$('#tour'),spotBox=$('#spot'),SEEN='kailua-toured';
 const toured=()=>{try{return localStorage.getItem(SEEN)==='1'}catch{return false}};
 function hello(){const old=toured(),a=$('#how'),b=$('#start');a.textContent=old?'How to play':'Show me how to play';b.textContent=old?'Let’s help':'Skip, I know how';
-  a.classList.toggle('alt',old);b.classList.toggle('alt',!old);(old?b.after(a):a.after(b));$('#hello').hidden=false;(old?b:a).focus({preventScroll:true})}
+  a.classList.toggle('alt',old);b.classList.toggle('alt',!old);(old?b.after(a):a.after(b));$('#hello').hidden=false;showIsle();(old?b:a).focus({preventScroll:true})}
 const nextNeed=()=>{for(const a of AREAS)if(!state.done[a.id]){const i=a.needs.findIndex((n,k)=>n.k&&state.have[a.id][k].h<state.have[a.id][k].c&&!lockedKind(n.k[0]));if(i>=0)return{a:a.id,i}}return null};
 let turned=false,turnFrom=null;oc.addEventListener('start',()=>{turned=true;turnFrom=cam.position.clone()});
 function startTour(){
-  $('#hello').hidden=$('#grown').hidden=true;if(riding)endRide(false);if(rain){rain=null;clouds.visible=drops.visible=false}wake();hush();arm(null);closeCard();if(era!=='now')setEra('now');
+  $('#hello').hidden=$('#grown').hidden=true;hideIsle(true);if(riding)endRide(false);if(rain){rain=null;clouds.visible=drops.visible=false}wake();hush();arm(null);closeCard();if(era!=='now')setEra('now');
   const t=nextNeed(),site=Object.keys(SITES).find(s=>left(s)),touch=matchMedia('(pointer:coarse)').matches,A=t&&AREAS[AI[t.a]],S=[];
-  S.push({t:'Look around',m:touch?'Slide one finger to turn the land. Pinch to zoom in.':'Drag the land to turn it. Scroll to zoom in.',go(){goHome();turned=false},ok:()=>turned&&turnFrom&&cam.position.distanceTo(turnFrom)>2.5&&!fly.on});
+  S.push({t:'Look around',m:touch?'Slide one finger to turn the land. Pinch to zoom in.':'Drag the land to turn it. Scroll to zoom in.',go(){goHome(cam.position.length()>450);turned=false},ok:()=>turned&&turnFrom&&cam.position.distanceTo(turnFrom)>2.5&&!fly.on});
   if(t){
     S.push({t:'Find out what a place needs',m:`These five places need your help. Tap ${A.n}.`,go(){closeCard()},at:()=>pb[t.a],ok:()=>showing===t.a});
     S.push({t:'Pick a job',m:`This card shows what ${A.n} needs. Tap the box with the yellow ring.`,go(){if(showing!==t.a)visit(t.a)},at:()=>showing===t.a?card.querySelectorAll('.nr')[t.i]:null,ok:()=>quest&&quest.id===t.a});
@@ -598,14 +650,14 @@ const sign=(t,sub,w=1)=>{const k=document.createElement('canvas');k.width=1024;k
   const x=new THREE.CanvasTexture(k);x.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*k.height/1024),new THREE.MeshBasicMaterial({map:x,transparent:true,side:THREE.DoubleSide}));m.userData.free=()=>{x.dispose();m.geometry.dispose();m.material.dispose()};return m};
 async function enterVR(){
   const ses=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});
-  wake();endTour();hush();closeCard();$('#grown').hidden=true;$('#hello').hidden=true;if(riding)endRide(false);cam.clearViewOffset();const keep={p:cam.position.clone(),q:cam.quaternion.clone()};
-  if(!rig){rig=new THREE.Group();sc.add(rig)}rig.add(cam);cam.near=.05;cam.far=2000;cam.updateProjectionMatrix();sc.background=new THREE.Color('#a9d6e0');inVR=true;R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(ses);
+  wake();hideIsle();endTour();hush();closeCard();$('#grown').hidden=true;$('#hello').hidden=true;if(riding)endRide(false);cam.clearViewOffset();const keep={p:cam.position.clone(),q:cam.quaternion.clone()};
+  if(!rig){rig=new THREE.Group();sc.add(rig)}rig.add(cam);cam.near=.05;cam.far=2000;cam.updateProjectionMatrix();sc.background=new THREE.Color('#a9d6e0');inVR=true;isle.visible=false;R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(ses);
   vr={ses,yaw:2.46,scale:62,at:new THREE.Vector3(3,0,3),stand:null,pads:[],shelf:[],sig:'',mv:0};
   for(const i of[0,1]){const h=R.xr.getController(i);rig.add(h);const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,-1)]),new THREE.LineBasicMaterial({color:'#ffd23c'}));h.add(line);const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,12,8),new THREE.MeshBasicMaterial({color:'#ffd23c'}));rig.add(dot);
     const P={h,line,dot,src:null,b:[]};h.addEventListener('connected',e=>P.src=e.data);h.addEventListener('selectstart',()=>vrPick(P));h.addEventListener('squeezestart',()=>vrStand(P));vr.pads.push(P)}
-  ses.addEventListener('end',()=>{inVR=false;R.xr.enabled=false;for(const P of vr.pads){rig.remove(P.h);rig.remove(P.dot);P.h.remove(P.line)}vr.shelf.forEach(m=>rig.remove(m));sc.remove(cam);rig.remove(cam);sc.background=null;cam.near=2;cam.far=900;cam.scale.setScalar(1);cam.position.copy(keep.p);cam.quaternion.copy(keep.q);vr=null;R.setAnimationLoop(frame);moved=false;size();redraw(true)});
+  ses.addEventListener('end',()=>{inVR=false;isle.visible=true;R.xr.enabled=false;for(const P of vr.pads){rig.remove(P.h);rig.remove(P.dot);P.h.remove(P.line)}vr.shelf.forEach(m=>rig.remove(m));sc.remove(cam);rig.remove(cam);sc.background=null;cam.near=2;cam.far=3200;cam.scale.setScalar(1);cam.position.copy(keep.p);cam.quaternion.copy(keep.q);vr=null;R.setAnimationLoop(frame);moved=false;size();redraw(true)});
   placeRig();redraw(true)}
-function placeRig(){const a=vr.stand;rig.scale.setScalar(a?2.4:vr.scale);rig.rotation.set(0,vr.yaw,0);if(a)rig.position.set(a.x,hAt(a.x,a.z),a.z);else{const o=new THREE.Vector3(0,.82,-1.15).multiplyScalar(vr.scale).applyAxisAngle(new THREE.Vector3(0,1,0),vr.yaw);rig.position.copy(vr.at).sub(o)}rig.updateMatrixWorld(true)}
+function placeRig(){const a=vr.stand;isle.visible=!!a;rig.scale.setScalar(a?2.4:vr.scale);rig.rotation.set(0,vr.yaw,0);if(a)rig.position.set(a.x,hAt(a.x,a.z),a.z);else{const o=new THREE.Vector3(0,.82,-1.15).multiplyScalar(vr.scale).applyAxisAngle(new THREE.Vector3(0,1,0),vr.yaw);rig.position.copy(vr.at).sub(o)}rig.updateMatrixWorld(true)}
 const vrRay=P=>{const o=new THREE.Vector3().setFromMatrixPosition(P.h.matrixWorld),d=new THREE.Vector3(0,0,-1).transformDirection(P.h.matrixWorld);return{o,d}};
 const landHit=(o,d)=>{let last=0;for(let t=0;t<320;t+=.4){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<-1)break;if(y<20&&inside(x,z)&&y<=hAt(x,z)){let a=last,b=t;for(let i=0;i<8;i++){const m=(a+b)/2;if(o.y+d.y*m<=hAt(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}return{x:o.x+d.x*b,z:o.z+d.z*b,t:b}}last=t}return null};
 function vrPick(P){const{o,d}=vrRay(P);ray.set(o,d);const h=ray.intersectObjects(vr.shelf.filter(m=>m.userData.k||m.userData.f))[0];if(h){const u=h.object.userData;if(u.f){u.f();return}vr.hold=u.k;vr.shelf.forEach(m=>m.userData.k&&(m.userData.big=m.userData.k===u.k));sound('pop');return}
@@ -635,13 +687,14 @@ const frame=now=>{
   for(let i=leaving.length;i--;){const l=leaving[i],u=(now-l.t)/420;if(u>=1){l.m.scale.setScalar(l.s);l.m.position.y=l.y;leaving.splice(i,1);siteLook();redraw(true)}else{l.m.scale.setScalar(l.s*(1-u*u));l.m.position.y=l.y+u*2.4;l.m.rotation.y+=.12;dirty=true}}
   if(riding)stepRide(now);else offset();
   if(!riding)alive(now);
-  const t=oc.target;t.x=Math.max(-52,Math.min(52,t.x));t.z=Math.max(-56,Math.min(56,t.z));if(!riding)oc.update();
+  const t=oc.target;if(!isleOn&&!fly.on){oc.maxDistance=420;t.x=Math.max(-52,Math.min(52,t.x));t.z=Math.max(-56,Math.min(56,t.z))}if(isleOn&&!fly.on)t.copy(isleT);if(!riding&&!fly.on)oc.update();stepTie(now);
   for(let i=pops.length;i--;){const p=pops[i],u=(now-p.t)/420;if(u>=1){p.m.scale.setScalar(p.s);pops.splice(i,1);R.shadowMap.needsUpdate=true}else p.m.scale.setScalar(p.s*(1+Math.sin(u*Math.PI*2.5)*.35*(1-u))*Math.min(1,u*3+.2));dirty=true}
-  if(fly.on){const u=Math.min(1,(now-fly.t)/1300),v=u*u*(3-2*u);oc.target.lerpVectors(fly.a,fly.b,v);cam.position.lerpVectors(fly.p,fly.q,v);if(u>=1)fly.on=0;dirty=true}
+  if(fly.on){const u=Math.min(1,(now-fly.t)/(fly.d||1300)),v=u*u*(3-2*u);oc.target.lerpVectors(fly.a,fly.b,v);cam.position.lerpVectors(fly.p,fly.q,v);cam.lookAt(oc.target);if(u>=1)fly.on=0;dirty=true}
   stepEase(now);if(rain)stepRain(now);tourTick(now);
   if(dirty){dirty=false;R.render(sc,cam);if(!riding){layTags();compass()}}
 };
-hello();R.setAnimationLoop(frame);
-window.game={clearOne,goSite,siteCard,junk,left,startRide,stepRide,get riding(){return riding},set riding(v){riding=v},assist,bigScreen,showMe,startQuest,goHome,vo,sound,get armed(){return armed},enterVR,get inVR(){return inVR},judge,state,seen,visit,areasAt,healed,finale,R,sc,cam,oc,frame,items,putNew,e2w,zoneAt,startRain,setEra,startTour,get tour(){return TR&&TR.i},spot,hAt,get rain(){return rain},set rain(v){rain=v},redraw,openItem};
+for(const l of LINKS){const b=el('button','',l.n);b.dataset.k=l.id;b.onclick=()=>setTie(tie===l.id?null:l.id);$('#ties').append(b)}$('#back').onclick=()=>hideIsle(true);
+hello();new ResizeObserver(refit).observe($('#isle'));R.setAnimationLoop(frame);
+window.game={clearOne,goSite,siteCard,junk,left,startRide,stepRide,get riding(){return riding},set riding(v){riding=v},assist,bigScreen,showMe,startQuest,goHome,vo,sound,get armed(){return armed},enterVR,get inVR(){return inVR},judge,state,seen,visit,areasAt,healed,finale,R,sc,cam,oc,frame,items,putNew,e2w,zoneAt,startRain,setEra,startTour,showIsle,hideIsle,setTie,get isleOn(){return isleOn},iAt,get tour(){return TR&&TR.i},spot,hAt,get rain(){return rain},set rain(v){rain=v},redraw,openItem};
 })().catch(e=>{console.error(e);$('#load').hidden=true;$('#stat').textContent='The 3D map could not open in this browser.'});
 }
