@@ -13,17 +13,31 @@ const SOURCES={
   origin:'Hawaiʻi DLNR and National Park Service plant lists (native plants and canoe plants)',
   clear:'DLNR and Hui o Koʻolaupoko (Aug 2026), State Water Commission filings (2025), City Environmental Services (2025 and 2026), Honolulu Star-Advertiser (Sept 2026)',
   ahu:'Kamehameha Schools, “Ahupuaʻa Systems” and Kumukahi; National Park Service, “The Ahupuaʻa”; Library of Congress, “From Mauka to Makai” (2024)',
-  kelly:'Kelly and Nakamura (1981) and Drigot and Seto (1982), as cited in the Ramsar wetland listing',
+  kelly:'Ramsar wetland listing for Kawainui, which draws on Handy and others (1972), Kelly and Clark (1980), Kelly and Nakamura (1981), and Drigot and Seto (1982)',
+  gon:'S. Gon, S. Tom and U. Woodside, “ʻĀina Momona, Honua Au Loli,” Sustainability 10(10), 2018',
+  kur:'N. Kurashima (Kamehameha Schools), L. Fortini and T. Ticktin, Nature Sustainability 2, 2019',
+  kumu:'Kamehameha Schools, Kumukahi, “Loko iʻa”',
+  bishop:'Bishop Museum, Hawaiian Ethnobotany Database and Hawaiʻi Alive',
+  nps:'National Park Service, plant, tool and hale guides from Puʻuhonua o Hōnaunau and Haleakalā',
+  seag:'UH Sea Grant, “The Three ʻIo Brothers and the Dream of Fish,” on loko iʻa',
+  dofaw:'Hawaiʻi DLNR Division of Forestry and Wildlife',
+  birds:'Hawaiʻi DLNR and U.S. Fish and Wildlife Service, on Hawaiian water birds',
+  poepoe:'K. Poepoe, P. Bartram and A. Friedlander, on traditional Hawaiian knowledge and fishing (2001)',
+  reef:'The Nature Conservancy, “The Living Reef,” and Hawaiʻi DLNR Holomua',
+  honus:'National Park Service, Hawaiʻi Volcanoes, on honu',
+  hui:'Hui o Koʻolaupoko, Hawaiʻi Residential Rain Garden Manual, and City and County of Honolulu',
+  uhero:'UH, on the Puʻulani food forest in Heʻeia',
+  idea:'An idea for this game about life today',
   isle:'State of Hawaiʻi GIS, moku and ahupuaʻa boundaries',
   rainlink:'Honolulu Board of Water Supply, “The Water Cycle”',
   oopulink:'Hawaiʻi DLNR Division of Aquatic Resources, on the life cycle of ʻoʻopu',
   aeolink:'USGS, “Hawaiian waterbird movement across a developed landscape” (2023), and DLNR on aeʻo',
-  common:'Common usage'
+  common:'Common usage, to be checked by a kumu'
 };
 // Short English meanings. These words can be tapped wherever they appear in a card.
 const GLOSS={
   'ahupuaʻa':'a section of land, often from the mountains to the sea, and the people who care for it','ʻāina momona':'land full of life','māʻona':'well fed','kuleana':'responsibility','mālama':'to care for',
-  'uka':'the uplands','kula':'plains and fields','kai':'the sea','kahawai':'stream','muliwai':'where stream meets sea','kahakai':'the beach',
+  'uka':'the uplands','kula':'plains and fields','kai':'the sea','kahawai':'stream','muliwai':'where stream meets sea','kahakai':'the beach','mākāhā':'fishpond gate','ʻōʻō':'digging stick',
   'ʻauwai':'a ditch that carries water to the loʻi','konohiki':'the person who helps everyone share','kapu':'off limits, so it can rest','mauka':'toward the mountains','makai':'toward the sea','wai':'fresh water','ua':'rain',
   'heiau':'a sacred place','moʻo':'a water guardian','loʻi':'wet taro patch','kalo':'taro','loko iʻa':'fishpond','lehua':'the ʻōhiʻa flower',
   'ʻōhiʻa':'forest tree','koa':'big forest tree','hāpuʻu':'tree fern','kukui':'candlenut tree','maiʻa':'banana','ʻuala':'sweet potato','kō':'sugarcane','ʻulu':'breadfruit','niu':'coconut palm','limu':'seaweed','makaloa':'marsh plant','koʻa':'coral',
@@ -110,32 +124,32 @@ const AREAS=[
 ];
 const TABS=[['uka','Uka','forest'],['kula','Kula','farms and homes'],['wai','Wai and kai','water'],['now','Today','our town']];
 const KINDS={
-  ohia:{tab:'uka',n:'ʻŌhiʻa lehua',e:'forest tree',z:['uka'],t:'ʻŌhiʻa catch mist and rain. That water feeds the streams.',h:'ʻŌhiʻa forests grow in the wet uplands. Try uka!'},
+  ohia:{tab:'uka',n:'ʻŌhiʻa lehua',e:'forest tree',z:['uka'],t:'ʻŌhiʻa leaves catch mist, and it drips down to the soil. That water feeds the streams.',h:'ʻŌhiʻa forests grow in the wet uplands. Try uka!'},
   koa:{tab:'uka',n:'Koa',e:'big forest tree',z:['uka'],t:'Big koa logs were carved into canoes.',h:'Koa forests grow up high. Try uka!'},
   kukui:{tab:'kula',n:'Kukui',e:'candlenut tree',z:['kula','uka'],t:'Kukui nuts are full of oil. People burned them for light.',h:'Kukui trees like the land, not the sea.'},
-  hapuu:{tab:'uka',n:'Hāpuʻu',e:'tree fern',z:['uka'],t:'Tree ferns keep the forest floor cool and wet.',h:'Hāpuʻu like cool, wet forest. Try uka!'},
+  hapuu:{tab:'uka',n:'Hāpuʻu',e:'tree fern',z:['uka'],t:'Tree ferns grow where rain and clouds keep the forest wet.',h:'Hāpuʻu like cool, wet forest. Try uka!'},
   apapane:{tab:'uka',n:'ʻApapane',e:'forest bird',z:['uka'],t:'This red bird sips sweet nectar from lehua flowers.',h:'ʻApapane need forest flowers. Try uka!'},
   kalo:{tab:'kula',n:'Loʻi kalo',e:'wet taro patch',z:['wai'],t:'Kalo grows in a loʻi. Cool stream water must keep moving through it.',h:'A loʻi needs fresh, flowing water. Can you find a stream?'},
   uala:{tab:'kula',n:'ʻUala',e:'sweet potato',z:['kula','uka'],t:'ʻUala grows in drier ground. It does not need a pond.',h:'ʻUala needs soil to grow in. Try kula!'},
-  maia:{tab:'kula',n:'Maiʻa',e:'banana',z:['kula','uka'],t:'Maiʻa was often planted along the banks of loʻi.',h:'Maiʻa needs soil to grow in. Try kula!'},
-  ko:{tab:'kula',n:'Kō',e:'sugarcane',z:['kula'],t:'People chewed kō for its sweet juice.',h:'Kō was planted by the farm fields. Try kula!'},
-  ulu:{tab:'kula',n:'ʻUlu',e:'breadfruit tree',z:['kula'],t:'One ʻulu tree can make a lot of food for a family.',h:'ʻUlu likes warm, low land. Try kula!'},
-  hale:{tab:'kula',n:'Hale',e:'house',z:['kula','kahakai'],t:'Hale had wood frames tied with cord and covered with grass or leaves.',h:'Where would a family want to live? Try kula or the beach.'},
+  maia:{tab:'kula',n:'Maiʻa',e:'banana',z:['kula','uka'],t:'Bananas still grow on farms in Koʻolaupoko today.',h:'Maiʻa needs soil to grow in. Try kula!'},
+  ko:{tab:'kula',n:'Kō',e:'sugarcane',z:['kula'],t:'People grew kō in dry fields, along with ʻuala.',h:'Kō was planted by the farm fields. Try kula!'},
+  ulu:{tab:'kula',n:'ʻUlu',e:'breadfruit tree',z:['kula'],t:'ʻUlu trees grow big fruit that people eat.',h:'ʻUlu likes warm, low land. Try kula!'},
+  hale:{tab:'kula',n:'Hale',e:'house',z:['kula','kahakai'],t:'Hale had wood frames tied with cord and covered with pili grass or leaves.',h:'Where would a family want to live? Try kula or the beach.'},
   mahiai:{tab:'kula',n:'Mahiʻai',e:'farmer',z:['kula','wai'],t:'Mahiʻai care for the land. The digging stick is called an ʻōʻō.',h:'The farmer is looking for a field. Try kula!'},
   puaa:{tab:'kula',n:'Puaʻa',e:'pig',z:['kula'],t:'Ahupuaʻa has two words in it: ahu, a stone altar, and puaʻa, a pig.',h:'Families raised puaʻa near home. Try kula!'},
   loko:{tab:'wai',n:'Loko iʻa',e:'fishpond',z:['wai','kahakai'],t:'Small fish swim in through the gate, called a mākāhā. They grow too big to swim out!',h:'A fishpond needs water. Try near a stream, a pond or the shore.'},
-  amaama:{tab:'wai',n:'ʻAmaʻama',e:'mullet fish',z:['kai','wai'],t:'ʻAmaʻama grew fat in the fishpond at Kawainui.',h:'Uh-oh, fish need water!'},
+  amaama:{tab:'wai',n:'ʻAmaʻama',e:'mullet fish',z:['kai','wai'],t:'People raised ʻamaʻama in fishponds.',h:'Uh-oh, fish need water!'},
   aeo:{tab:'wai',n:'Aeʻo',e:'Hawaiian stilt',z:['wai'],t:'Aeʻo have long pink legs for wading in the marsh.',h:'Aeʻo look for food in shallow water. Try Kawainui!'},
   alae:{tab:'wai',n:'ʻAlae ʻula',e:'water bird',z:['wai'],t:'Look for the bright red patch above its beak. It lives in the marsh.',h:'This bird lives in the marsh. Try Kawainui!'},
-  niu:{tab:'wai',n:'Niu',e:'coconut palm',z:['kahakai','kula'],t:'People used niu for food, drink, cord and bowls.',h:'Niu grows well near the shore. Try kahakai!'},
+  niu:{tab:'wai',n:'Niu',e:'coconut palm',z:['kahakai','kula'],t:'People used niu for food, drink, bowls and drums.',h:'Niu grows well near the shore. Try kahakai!'},
   waa:{tab:'wai',n:'Waʻa',e:'canoe',z:['kai','kahakai'],t:'A waʻa takes people out to fish and to travel. Its log came from uka!',h:'A waʻa wants to float. Try kai!'},
-  lawaia:{tab:'wai',n:'Lawaiʻa',e:'fisher',z:['kahakai','kai','wai'],t:'Lawaiʻa know the moon, the tides and when to let the fish rest.',h:'The fisher is looking for water. Try the shore!'},
+  lawaia:{tab:'wai',n:'Lawaiʻa',e:'fisher',z:['kahakai','kai','wai'],t:'Lawaiʻa watch the moon to know when fish have babies. Then they let the fish rest.',h:'The fisher is looking for water. Try the shore!'},
   honu:{tab:'wai',n:'Honu',e:'green sea turtle',z:['kai','kahakai'],t:'Honu eat limu and rest on the sand. We give them lots of space.',h:'Honu live in the sea. Try kai!'},
-  hee:{tab:'wai',n:'Heʻe',e:'octopus',z:['kai'],t:'Heʻe hide in holes in the reef and can change color.',h:'Heʻe need salt water. Try kai!'},
+  hee:{tab:'wai',n:'Heʻe',e:'octopus',z:['kai'],t:'Heʻe live on the reef. People catch them for food.',h:'Heʻe need salt water. Try kai!'},
   koral:{tab:'wai',n:'Koʻa',e:'coral',z:['kai'],t:'Koʻa is alive! The reef gives fish a home and slows down big waves.',h:'Coral grows under the sea. Try kai!'},
   limu:{tab:'wai',n:'Limu',e:'seaweed',z:['kai'],t:'Limu is food for fish, honu and people.',h:'This limu grows in the sea. Try kai!'},
   makaloa:{tab:'wai',n:'Makaloa',e:'marsh plant',z:['wai'],t:'Makaloa is a native marsh plant. People wove it into fine, soft mats.',h:'Makaloa likes wet feet. Try Kawainui!'},
-  kiai:{tab:'wai',n:'Kiaʻi loko',e:'fishpond caretaker',z:['wai','kahakai'],t:'Kiaʻi loko fix the walls, watch the gate and know when the fish are ready.',h:'This caretaker is looking for a fishpond.'},
+  kiai:{tab:'wai',n:'Kiaʻi loko',e:'fishpond caretaker',z:['wai','kahakai'],t:'Kiaʻi loko take care of the fishpond. They know when and where to catch the fish.',h:'This caretaker is looking for a fishpond.'},
   oopu:{tab:'wai',n:'ʻOʻopu',e:'stream fish',z:['wai'],t:'ʻOʻopu hold on to rocks with their bellies and can climb waterfalls!',h:'ʻOʻopu live in clean streams.'},
   garden:{tab:'now',n:'Rain garden',e:'a low garden that drinks rain',z:['kula'],t:'Rain runs off roofs and roads. A rain garden catches it and lets it soak in.',h:'Put rain gardens near homes and roads. Try kula!'},
   barrel:{tab:'now',n:'Rain barrel',e:'saves rain from the roof',z:['kula'],t:'A barrel saves roof water for the garden, so less runs down the street.',h:'A rain barrel goes beside a building. Try kula!'},
@@ -154,6 +168,9 @@ const KINDS={
 const NATIVE='Native: it was here before people.',CANOE='Canoe plant: the first Hawaiians brought it by canoe.';
 for(const k of ['ohia','koa','hapuu','apapane','oopu','amaama','aeo','alae','honu','hee','koral','limu','makaloa'])KINDS[k].o=NATIVE;
 for(const k of ['kalo','uala','maia','ko','ulu','niu','kukui'])KINDS[k].o=CANOE;
+// Where each fact comes from.
+const FROM={dofaw:['ohia','koa','hapuu','apapane','waa'],nps:['kukui','ulu','hale','mahiai'],kur:['kalo','uala','ko'],uhero:['maia'],ahu:['puaa'],seag:['loko','kiai'],kumu:['amaama'],birds:['aeo','alae'],bishop:['niu','makaloa'],poepoe:['lawaia'],honus:['honu'],reef:['hee','koral','limu'],oopulink:['oopu'],hui:['garden','barrel'],gon:['store'],aina:['crew'],idea:['ohana','home','school','park','court','bus','kayak']};
+for(const s in FROM)for(const k of FROM[s])KINDS[k].src=s;
 KINDS.puaa.o='The first Hawaiians brought puaʻa by canoe.';
 
 // The real path of a raindrop from the ridge to the bay (UTM zone 4). Long ago it left at Kailua Beach; today a canal takes it north.

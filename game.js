@@ -2,6 +2,7 @@
 const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const U=.01,EX=1.5,BASE=-3.2,cv=$('#c'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ICON={
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   label:'<path d="M3 5h11l6 7-6 7H3z"/><path d="M7 12h6"/>',parts:'<path d="M2 20 9 6l4 7 3-4 6 11z"/>',places:'<path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.300"/>',
   schools:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V17c3 2.500 9 2.500 12 0v-5.500M22 9v6"/>',pencil:'<path d="M5 19l1-4.500L16 4.500l3.500 3.500L9.500 18z"/>',blocks:'<path d="M3.500 12.500h7.500v7.500H3.500zM13 12.500h7.500v7.500H13zM8.200 4h7.600v7H8.200z"/>',
   drop:'<path d="M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z"/>',labels:'<path d="M4 6h16M4 12h16M4 18h10"/>',
@@ -374,7 +375,7 @@ function openItem(id){
   hush();
   const it=items.get(id);if(!it)return;const d=it.d,k=KINDS[d.k];closeCard();open=id;
   base(k?k.n:d.text,k?k.e:'a class label');
-  if(k){const z=zoneAt(it.pos.x,it.pos.z),fits=z&&(k.z.some(a=>z.set.includes(a))||d.k==='kalo'&&areasAt(it.pos.x,it.pos.z).includes('kahawai'));card.append(el('p','t',k.t));if(k.o)card.append(el('p','o',k.o));const nt=state.note.get(id);if(!fits)card.append(el('p','h',k.h));else if(nt)card.append(el('p',nt[0]?'yes':'h',nt[1]));
+  if(k){const z=zoneAt(it.pos.x,it.pos.z),fits=z&&(k.z.some(a=>z.set.includes(a))||d.k==='kalo'&&areasAt(it.pos.x,it.pos.z).includes('kahawai'));card.append(el('p','t',k.t));if(k.o)card.append(el('p','o',k.o));if(k.src)card.append(el('p','s','From: '+SOURCES[k.src]));const nt=state.note.get(id);if(!fits)card.append(el('p','h',k.h));else if(nt)card.append(el('p',nt[0]?'yes':'h',nt[1]));
     halo.visible=true;halo.position.copy(it.pos);halo.position.y+=.08;halo.scale.setScalar(MODELS(d.k).boundingSphere.radius*SIZE*d.s*.85)}
   if(!locked()){const a=el('div','acts'),b=(t,f)=>{const q=el('button','',t);q.onclick=f;a.append(q)};
     const ch=o=>{const now=items.get(id);if(!now)return;save(id,{...now.d,...o});openItem(id)};
@@ -533,6 +534,9 @@ pill('help','How to play',()=>startTour());
 pill('isle','See Oʻahu',()=>showIsle(true)).classList.add('new');
 pill('fresh','New game',()=>askFresh()).classList.add('new');
 $('#side').children[0].classList.add('main');
+{const M=pill('more','More',e=>{e.stopPropagation();const o=document.body.classList.toggle('more');M.setAttribute('aria-expanded',o)});M.classList.add('moreb');M.setAttribute('aria-expanded',false);
+ for(const p of $('#side').children)if(p!==M&&!['Make it rain','Ride a raindrop','Undo','Full screen','Sound on','Sound off'].includes(p.title))p.classList.add('ex');
+ $('#side').insertBefore(M,$('#side').querySelector('.ex'));addEventListener('click',e=>{if(!M.contains(e.target)){document.body.classList.remove('more');M.setAttribute('aria-expanded',false)}})}
 const setEra=()=>{const e=era;court.visible=e==='now';bow.visible=state.all&&e==='now';closeCard();arm(null);for(const it of items.values())place(it);siteLook();tray();repaint()};
 
 const begin=()=>{$('#hello').hidden=true;try{localStorage.setItem(SEEN,'1')}catch{}wake()};
@@ -550,7 +554,7 @@ const restore=async old=>{state.first=true;for(const[id,d]of old)put(id,d);judge
 $('#yes').onclick=async()=>{if(locked())return;$('#fresh').hidden=$('#grown').hidden=true;hush();clearTimeout(wait);if(rain){rain=null;clouds.visible=drops.visible=false}
   const old=[...items].map(([id,it])=>[id,{...it.d}]);undo.length=0;B.undo.disabled=true;for(const[id]of old)drop(id);if(old.length)did(()=>restore(old));
   endTour();setEra('now');goHome();hello();};
-for(const k in SOURCES)if(k!=='common')$('#srcs').append(el('li','',SOURCES[k]));$('#srcs').append(el('li','','Object facts for plants, animals and tools are general knowledge written for this game.'));
+for(const k in SOURCES)if(k!=='common')$('#srcs').append(el('li','',SOURCES[k]));
 
 $('#kl').innerHTML=`<span class="sch">${svg('pencil')}</span>Elementary<span class="sch pre">${svg('blocks')}</span>Preschool`;
 

@@ -67,7 +67,7 @@ h1{font-size:1.5rem;line-height:1.1;font-weight:800;pointer-events:none}
 </style>
 <div id="top">
   <div><div id="ttl"><h1>Kailua Momona</h1><p id="stat" role="status">Opening the map…</p></div>
-    <div class="seg"><button id="ago">Long ago: what we know</button></div><div id="path" role="group" aria-label="Places to heal, from mauka to makai"></div></div>
+    <div class="seg"><button id="ago">Long ago<span class="lg">: what we know</span></button></div><div id="path" role="group" aria-label="Places to heal, from mauka to makai"></div></div>
   <div id="side"></div>
 </div>
 <div id="zone" hidden></div>
@@ -85,7 +85,7 @@ h1{font-size:1.5rem;line-height:1.1;font-weight:800;pointer-events:none}
 .tile img{display:block;width:4.5rem;height:4.5rem;margin:0 auto;pointer-events:none}
 .tile small{display:block;font-size:.8125rem;font-weight:500;line-height:1.1;margin-top:2px}
 .tile[aria-pressed=true]{background:var(--sun);color:var(--sunink)}
-.tile{position:relative}.tile.lock img{filter:brightness(0) opacity(.35)}.lk{position:absolute;left:0;right:0;top:1.25rem;font-size:2rem;font-weight:800;color:var(--card)}
+.tile{position:relative}.tile.lock img{filter:brightness(0) opacity(.35)}.lk{position:absolute;left:0;right:0;top:1.25rem;font-size:2rem;font-weight:800;color:var(--ink);text-shadow:0 0 4px var(--card),0 0 4px var(--card)}
 .tile svg{width:2.75rem;height:2.75rem;margin:0.875rem auto;display:block}
 @media(max-width:640px){#tabs{justify-content:flex-start}#tabs button{padding:0 0.8125rem}#tabs button i{display:none}.tile{width:5.125rem;font-size:0.8125rem}.tile img{width:3.875rem;height:3.875rem}.tile svg{margin:0.5625rem auto}}
 @media(max-height:560px){.tile small{display:none}.tile img{width:2.875rem;height:2.875rem}.tile svg{margin:1px auto}#tabs button{min-height:2.25rem}}
@@ -95,7 +95,7 @@ h1{font-size:1.5rem;line-height:1.1;font-weight:800;pointer-events:none}
 #mk{color:#1f7a4d}#ks{color:#1f7fae}#mk,#ks{width:1.4rem;height:1.4rem;flex:none}#ks{margin-left:.4rem}
 #kl{display:flex;align-items:center;gap:.4rem;margin-left:.6rem}
 #kl .sch{position:static;width:1.6rem;height:1.6rem}#kl .sch.pre{margin-left:.4rem}
-.pill.main{background:#1f7fae;color:#fff;min-height:3.4rem;font-size:1.1rem;border-radius:1.7rem}
+.pill.main{background:#19698f;color:#fff;min-height:3.4rem;font-size:1.1rem;border-radius:1.7rem}
 @media(min-width:641px){.pill.new span{display:inline}}
 #key:has(~ #say:not([hidden])){visibility:hidden}#say .tx b small{font-weight:500;font-size:.95rem;color:var(--leaf)}
 #say{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + .9rem);z-index:3;display:flex;align-items:center;gap:.75rem;width:max-content;max-width:min(44rem,calc(100vw - 1.5rem));background:var(--card);border-radius:1.4rem;box-shadow:var(--shadow);padding:.5rem .7rem;border:3px solid transparent}
@@ -203,6 +203,15 @@ body.isl #goals,body.ride #goals,body:has(#hello:not([hidden])) #goals{display:n
 @media(orientation:landscape) and (min-width:1200px) and (min-height:861px){#side{max-width:24rem}.pill.main span,.pill.main+.pill span{display:inline}.pill.main,.pill.main+.pill{padding:0 1rem}}
 @media(min-width:641px){#card{max-height:max(12rem,calc(100dvh - var(--dock) - var(--side,10rem) - 2.6rem))}}
 </style>
+<style>
+/* small screens: the main buttons sit in short rows, the rest open from More */
+.pill.moreb{display:none}
+@media(max-width:640px),(max-height:560px){.seg .lg{display:none}.pill.moreb{display:flex}.pill.main{min-height:2.75rem;border-radius:1.375rem}
+ #side{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.4rem;position:absolute;right:0;top:0;width:9.2rem;max-width:none!important}.pill{padding:0 .6875rem}.pill span{display:none!important}
+ .pill.ex{display:none}body.more #top{z-index:4}body.more .pill.ex{display:flex;padding:0 1rem}body.more .pill.ex span{display:inline!important}body.more #side{width:12.5rem}body.more .pill.ex{white-space:nowrap}}
+@media(max-height:560px){#side{width:18.6rem}#tabs button{min-height:2.5rem}#zoom{left:21rem!important;bottom:calc(var(--dock) + .5rem)!important}
+ #goals{max-height:calc(100dvh - var(--dock) - 5rem)!important}body.more #side{width:21rem}}
+</style>
 <div id="spot" hidden></div><div id="tour" role="region" aria-label="How to play" aria-live="polite" hidden></div>
 <div id="load"><i></i></div>
 <section id="goals" hidden aria-label="Goals for this place"></section>
@@ -219,8 +228,8 @@ body.isl #goals,body.ride #goals,body:has(#hello:not([hidden])) #goals{display:n
 <div id="fresh" class="veil" style="z-index:7" role="dialog" aria-modal="true" aria-labelledby="freshh" hidden><div class="box"><h2 id="freshh">Start a new game?</h2><p>This clears everything on the map. Kailua will need help again.</p><p class="fine">Changed your mind? Press Undo before you leave the page.</p><div class="row"><button class="go" id="yes">Yes, new game</button><button class="go alt" id="no">Keep playing</button></div></div></div>
 
 <div id="past" class="veil" style="z-index:8" role="dialog" aria-modal="true" aria-labelledby="pasth" hidden><div class="box"><button class="x" data-shut aria-label="Close">✕</button><h2 id="pasth">Long ago: what we know</h2>
-<p>We do not draw a picture of old Kailua. No one we found has mapped it closely enough, and we will not guess. Here is what researchers and moʻolelo tell us.</p>
-<h3>Kawainui fed many people</h3><p>It was a freshwater fishpond of about 450 acres. Loʻi kalo with stone walls stood around it. Kailua was one of the largest Hawaiian settlements.</p><p class="fine">Kelly and Nakamura (1981) and Drigot and Seto (1982), cited in the <a href="https://www.ramsar.org/news/usa-designates-site-hawaiian-islands" target="_blank" rel="noopener">Ramsar wetland listing</a></p>
+<p>We do not draw a picture of old Kailua. We have not found a map with enough detail, and we will not guess. Here is what researchers and moʻolelo tell us.</p>
+<h3>Kawainui fed many people</h3><p>It was a freshwater fishpond of about 450 acres. Loʻi kalo with walls stood around it. This area fed one of the largest Hawaiian settlements.</p><p class="fine">From the <a href="https://www.ramsar.org/news/usa-designates-site-hawaiian-islands" target="_blank" rel="noopener">Ramsar wetland listing</a>, which draws on Handy and others (1972), Kelly and Clark (1980), Kelly and Nakamura (1981), and Drigot and Seto (1982)</p>
 <h3>People used a little land very well</h3><p>Across Hawaiʻi, people changed less than 15 of every 100 acres. That land gave them everything they needed.</p><p class="fine">Samuel M. Gon III, Stephanie Tom and Ulalia Woodside, <a href="https://doi.org/10.3390/su10103420" target="_blank" rel="noopener">ʻĀina Momona, Honua Au Loli</a> (2018)</p>
 <h3>There were many ways to farm</h3><p>Farmers grew kalo in loʻi, ʻuala on dry land, and mixed gardens of trees and crops on valley slopes.</p><p class="fine">Natalie Kurashima, Lucas Fortini and Tamara Ticktin, <a href="https://doi.org/10.1038/s41893-019-0226-1" target="_blank" rel="noopener">Nature Sustainability</a> (2019)</p>
 <h3>The moʻolelo remember the fish</h3><p>In the moʻolelo of Mākālei, the ancestor Haumea takes revenge on the rulers of Kailua. The Mākālei branch draws the fish out of Kawainui and Kaʻelepulu.</p><p class="fine">Johanna K. Stone, <a href="https://scholarspace.manoa.hawaii.edu/server/api/core/bitstreams/81e54acf-0543-46b6-8598-6ae2a54d98ba/content" target="_blank" rel="noopener">thesis in ʻōlelo Hawaiʻi</a>, Kawaihuelani, UH Mānoa (2014)</p>
@@ -254,5 +263,5 @@ body.isl #goals,body.ride #goals,body:has(#hello:not([hidden])) #goals{display:n
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script src="content.js?v=11"></script><script src="models.js?v=11"></script><script src="game.js?v=11"></script>
+<script src="content.js?v=13"></script><script src="models.js?v=13"></script><script src="game.js?v=13"></script>
 </body></html>
