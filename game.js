@@ -173,7 +173,7 @@ const dockTop=()=>document.body.classList.contains('ride')?innerHeight:innerHeig
 const tourTop=()=>{const e=$('#tour');return!e.hidden&&!document.body.classList.contains('ride')?Math.min(e.getBoundingClientRect().bottom,innerHeight*.5):0}; // the tutorial box sits over the top of the map
 const freeBot=()=>innerWidth<641&&tourTop()&&!$('#say').hidden?$('#say').getBoundingClientRect().top:dockTop();
 const offset=now=>{ // how far to slide the picture so panels do not cover it
-  if(isleOn){const f=free();vo.tx=(innerWidth-f.l-f.r)/2;vo.ty=(innerHeight-f.t-f.b)/2}else{vo.ty=(innerHeight-freeBot()-tourTop())/2;vo.tx=!$('#card').hidden&&innerWidth>900?$('#card').getBoundingClientRect().width/2:0}if(document.body.classList.contains('ride')){vo.tx=0;vo.ty=innerHeight*.09}
+  if(isleOn){const f=free();vo.tx=(innerWidth-f.l-f.r)/2;vo.ty=(innerHeight-f.t-f.b)/2}else{vo.ty=(innerHeight-freeBot()-tourTop())/2;vo.tx=(!$('#card').hidden||!$('#goals').hidden&&gOpen)&&innerWidth>900?$('#goals').getBoundingClientRect().width/2||$('#card').getBoundingClientRect().width/2:0}if(document.body.classList.contains('ride')){vo.tx=0;vo.ty=innerHeight*.09}
   const k=now||calm?1:.14;if(Math.abs(vo.tx-vo.x)+Math.abs(vo.ty-vo.y)<.4&&!now)return;vo.x+=(vo.tx-vo.x)*k;vo.y+=(vo.ty-vo.y)*k;cam.setViewOffset(innerWidth,innerHeight,vo.x,vo.y,innerWidth,innerHeight);dirty=true};
 const homeD=()=>{const vis=dockTop()-30-tourTop(),side=innerWidth<641?16:innerWidth<innerHeight?90*RS():300*RS();return Math.max(214*.81*innerHeight/vis,214*.82*innerHeight/(innerWidth-side))};
 const goHome=smooth=>{if(isleOn){isleCam();return}if(smooth&&!calm){const p=cam.position.clone(),t=oc.target.clone();goHome();Object.assign(fly,{on:1,d:2600,t:performance.now(),a:t,b:oc.target.clone(),p,q:cam.position.clone()});cam.position.copy(p);oc.target.copy(t);moved=false;return}fly.on=0;oc.target.set(3,0,3);cam.position.set(.5,.72,-.62).normalize().multiplyScalar(homeD()).add(oc.target);offset(true);oc.update();moved=false;dirty=true};
@@ -327,7 +327,7 @@ const isleTag=(p,cls,rank,isl,f)=>{const[x,z]=e2w(...p.at),t=mkTag(cls,p.n,f,ran
 if(isleD){isleTag({n:'Kailua',at:[629600,2364500]},'big',-2,2,()=>hideIsle(true)).b.append(el('small','','we are here'));tags[tags.length-1].en=1;
   MOKU.forEach(p=>isleTag(p,'part',1,2,()=>openInfo({...p,e:'a moku, or district',s:'isle'})));NEIGHBORS.forEach(p=>{const t=isleTag(p,'nb',5,1,()=>openInfo(p));t.b.setAttribute('aria-label',p.n+', '+p.e)})}
 function layTags(){
-  const used=[],more=[],dots=layPins(),dt=dockTop(),pan=['#ttl','#top .seg','#path','#side','#key','#card','#say','#tour','#hello .box','#zoom'].map(q=>$(q)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
+  const used=[],more=[],dots=layPins(),dt=dockTop(),pan=['#ttl','#top .seg','#path','#side','#key','#card','#goals','#say','#tour','#hello .box','#zoom'].map(q=>$(q)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
   for(const t of[...tags].sort((a,b)=>a.rank-b.rank)){
     let ok=t.at&&(isleOn?!!t.isl:t.isl!==2)&&(!t.on||t.on());
     if(ok){if(!t.w)t.b.classList.remove('two');v3.copy(t.at);v3.y+=t.rank===0?1.6:t.cls==='krc'?0:.5;v3.project(cam);
@@ -365,7 +365,7 @@ const gloss=p=>{
     bits.push(s.slice(i,at),b,g);i=at+w.length}
   if(bits.length)p.replaceChildren(...bits,s.slice(i))};
 new MutationObserver(l=>{for(const r of l)for(const n of r.addedNodes)if(n.isConnected&&n.matches&&n.matches('p.t,p.h,p.yes'))gloss(n)}).observe(card,{childList:true});
-const closeCard=()=>{showing=null;const s=$('#say');if(s&&!quest)s.hidden=true;card.hidden=true;open=null;halo.visible=false;dirty=true};
+const closeCard=()=>{const s=$('#say');if(s&&!quest)s.hidden=true;card.hidden=true;open=null;halo.visible=false;dirty=true};
 const halo=new THREE.Mesh(new THREE.RingGeometry(.9,1.12,36).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffc93c',depthTest:false,transparent:true}));halo.renderOrder=5;halo.visible=false;sc.add(halo);
 const base=(n,e)=>{card.textContent='';const x=el('button','x','✕');x.setAttribute('aria-label','Close');x.onclick=closeCard;card.append(x,el('h2','',n));if(e)card.append(el('p','en',e));card.hidden=false};
 function openInfo(p){closeCard();base(p.n,p.e);card.append(el('p','t',p.t));if(p.x)card.append(el('p','t',p.x));if(p.reg)card.append(el('p','r','National Register of Historic Places. '+p.reg+'.'));card.append(el('p','s','From: '+SOURCES[p.s]))}
@@ -419,7 +419,7 @@ function drawSay(title,msg,kind,opt={}){
   if(opt.show){const b=el('button','mini','Show me');b.onclick=()=>showMe(...opt.show);sayBox.append(b)}
   const x=el('button','mini x2','✕');x.setAttribute('aria-label','Close');x.onclick=()=>{hush();arm(null)};sayBox.append(x);sayBox.hidden=false}
 function startQuest(id,i){ // tap a job on a place's card, then tap the land until it is done
-  const n=AREAS[AI[id]].needs[i],k=n.k[0];if(locked())return;if(era==='ago'&&KINDS[k].tab==='now')setEra('now');tab=KINDS[k].tab;tray();closeCard();quest={id,i};arm(k,1);if(big)$('#dock').classList.add('slim');
+  const n=AREAS[AI[id]].needs[i],k=n.k[0];if(locked())return;if(era==='ago'&&KINDS[k].tab==='now')setEra('now');tab=KINDS[k].tab;tray();closeCard();quest={id,i};arm(k,1);showing=id;if(small())gOpen=false;drawGoals();if(big)$('#dock').classList.add('slim');
   const h=state.have[id][i];drawSay(n.t,'Tap the land where it can help the most.','',{pic:k,count:`${h.h}/${h.c}`,n})}
 function say(id){const it=items.get(id);if(!it)return;const k=it.d.k,K_=KINDS[k];if(!K_)return;const z=zoneAt(it.pos.x,it.pos.z),fits=z&&(K_.z.some(a=>z.set.includes(a))||k==='kalo'&&it.ar&&it.ar.includes('kahawai')),nt=state.note.get(id);
   const q=quest,n=q&&AREAS[AI[q.id]].needs[q.i],h=q&&state.have[q.id][q.i],good=nt&&nt[0],bad=!fits?K_.h:nt&&!nt[0]?nt[1]:q&&!good?(it.ar&&it.ar.includes(q.id)?'':`That is outside ${AREAS[AI[q.id]].n}. Try closer.`):'';
@@ -431,7 +431,7 @@ const left=s=>junk.filter(j=>j.s===s&&!items.has(j.id)).length;
 const leaving=[];
 function siteLook(){for(const j of junk){const c=items.has(j.id);j.m.visible=era==='now'&&(!c||leaving.some(l=>l.m===j.m));j.a.visible=c&&era==='now'}}
 for(const s in SITES){const S_=SITES[s],mid=S_.at[Math.floor(S_.at.length/2)];const t=mkTag('site',S_.n,()=>goSite(s),1.5);const[x,z]=e2w(...mid);t.at=new THREE.Vector3(x,hAt(x,z)+1.5,z);t.on=()=>era==='now'&&left(s)>0&&work!==s;t.en=1;t.b.append(el('small','',S_.e));t.b.setAttribute('aria-label',S_.n+', '+S_.e)}
-function goSite(s){const S_=SITES[s],n=left(s);if(era!=='now')setEra('now');hush();arm(null);closeCard();const m=S_.at[Math.floor(S_.at.length/2)];flyTo(m[0],m[1],S_.at.length>1?26:22);if(!n){siteCard(s);return}work=s;drawSay(S_.n,S_.do,'',{pic:S_.m,count:`${S_.at.length-n}/${S_.at.length}`})}
+function goSite(s){const S_=SITES[s],n=left(s);if(era!=='now')setEra('now');hush();arm(null);closeCard();const m=S_.at[Math.floor(S_.at.length/2)];flyTo(m[0],m[1],S_.at.length>1?26:22);if(!n){siteCard(s);return}work=s;if(showing)showing=S_.area;if(small())gOpen=false;drawGoals();drawSay(S_.n,S_.do,'',{pic:S_.m,count:`${S_.at.length-n}/${S_.at.length}`})}
 function siteCard(s){const S_=SITES[s];hush();closeCard();base(S_.done,S_.n);card.append(el('p','t',S_.t),el('p','real','In real life: '+S_.real),el('p','t',S_.ask));const b=el('button','go','Back to '+AREAS[AI[S_.area]].n);b.style.marginTop='.75rem';b.onclick=()=>visit(S_.area);card.append(b);dirty=true}
 function clearOne(j){if(locked()||items.has(j.id))return;const S_=SITES[j.s];closeCard();if(!calm)leaving.push({m:j.m,t:performance.now(),y:j.m.position.y,s:j.m.scale.x});mute++;save(j.id,{k:'clear',site:j.s,i:j.i,e:0,n:0,t:Date.now()});judge();mute--;sound(j.s==='gate'?'pop':'crunch');
   const n=left(j.s);if(n)drawSay(S_.n,S_.do,'good',{pic:S_.m,count:`${S_.at.length-n}/${S_.at.length}`});else{sound('chime');siteCard(j.s);if(state.all)later(finale)}}
@@ -492,11 +492,23 @@ const stepRain=now=>{const t=(now-rain.t)/1000;let i=0;
 const flyTo=(e,n,d)=>{moved=true;const[x,z]=e2w(e,n),to=new THREE.Vector3(x,0,z),k=d*(innerWidth<640?1.5:1)*Math.max(.9,.78*innerHeight/dockTop()),off=new THREE.Vector3(.45,.66,-.6).normalize().multiplyScalar(k);if(calm){oc.target.copy(to);cam.position.copy(to).add(off);oc.update();dirty=true}else Object.assign(fly,{on:1,d:cam.position.length()>450?2600:1300,t:performance.now(),a:oc.target.clone(),b:to,p:cam.position.clone(),q:to.clone().add(off)})};
 const ringSvg=(p,done)=>`<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--soft)" stroke-width="7"/><circle cx="22" cy="22" r="18" fill="none" opacity="${p?1:0}" stroke="${done?'#2fa866':'#2f95b8'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(p*113.1).toFixed(1)} 200" transform="rotate(-90 22 22)"/>${done?'<path d="M14 23l6 6 11-13" fill="none" stroke="#2fa866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M22 11c4 5.500 6.500 8.500 6.500 12a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-12z" fill="#2f95b8" opacity="'+(.25+p*.75).toFixed(2)+'"/>'}</svg>`;
 const pb={};AREAS.forEach(a=>{const b=el('button','step');b.onclick=()=>visit(a.id);$('#path').append(b);pb[a.id]=b});
-function paths(){AREAS.forEach((a,i)=>{const b=pb[a.id],h=state.have[a.id]||[],n=h.reduce((s,x)=>s+x.h,0),c=h.reduce((s,x)=>s+x.c,0);b.innerHTML=ringSvg(state.prog[i],state.done[a.id]);const nm=el('span','',a.n);nm.append(el('small','',a.e));b.append(nm);b.setAttribute('aria-label',`${a.n}, ${a.e}: ${n} of ${c}${state.done[a.id]?', healthy':''}`)});if(showing)areaCard(showing);homeStat()}
+function paths(){AREAS.forEach((a,i)=>{const b=pb[a.id],h=state.have[a.id]||[],n=h.reduce((s,x)=>s+x.h,0),c=h.reduce((s,x)=>s+x.c,0);b.innerHTML=ringSvg(state.prog[i],state.done[a.id]);const nm=el('span','',a.n);nm.append(el('small','',a.e));b.append(nm);b.setAttribute('aria-label',`${a.n}, ${a.e}: ${n} of ${c}${state.done[a.id]?', healthy':''}`)});drawGoals();homeStat()}
 let showing=null;
-function areaCard(id){const a=AREAS[AI[id]];hush();closeCard();showing=id;base(a.n,a.e);card.append(el('p','t',state.done[id]?a.well:a.sick));
-  const ul=el('div','need');a.needs.forEach((n,i)=>{const s=state.have[id][i],ok=s.h>=s.c,r=el(n.clean?'div':'button','nr'+(ok?' ok':''));if(n.k||n.clear){const im=el('img');im.src=pics[n.pic||n.k[0]];im.alt='';r.append(im);r.onclick=()=>n.clear?goSite(n.clear):startQuest(id,i)}else{const d=el('span','im');d.innerHTML=ringSvg(s.h/s.c,ok);r.append(d)}
-    const t=el('span','tx',n.t);if(n.who)t.prepend(el('b','','Kuleana: '));if(s.over)t.append(' (too many! remove one)');if(n.e)t.append(el('small','',(n.who?'responsibility: ':'')+n.e));r.append(t,el('b','ct',ok?'✓':`${s.h}/${s.c}`));ul.append(r)});card.append(ul)}
+// the goals for one place: always on screen, folds down to a bar, never closes
+let gOpen=true,gSig='';const goals=$('#goals'),small=()=>innerWidth<641;
+const fold=v=>{gOpen=v;drawGoals()};
+function areaCard(id){hush();closeCard();showing=id;gOpen=true;drawGoals();const b=goals.querySelector('.gb');if(b)b.scrollTop=0}
+function drawGoals(){
+  goals.hidden=!showing;if(!showing){gSig='';return}
+  const a=AREAS[AI[showing]],have=state.have[a.id]||[],done=!!state.done[a.id],n=have.filter(x=>x.h>=x.c).length,sig=[a.id,done,gOpen,quest&&quest.id+quest.i,work,...have.map(x=>x.h+'/'+x.c+!!x.over)].join();if(sig===gSig)return;gSig=sig;
+  const top=goals.querySelector('.gb'),keep=top?top.scrollTop:0;goals.textContent='';goals.classList.toggle('open',gOpen);
+  const hd=el('button','gh');hd.type='button';hd.setAttribute('aria-expanded',gOpen);const t=el('span','tx');t.append(el('b','',done?`${a.n} is healthy`:`${a.n} needs`),el('small','',`${a.e} · ${n} of ${a.needs.length} done`));const ic=el('span','ic');ic.innerHTML=ringSvg(state.prog[AI[a.id]],done);const ch=el('span','ch');ch.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';hd.append(ic,t,ch);
+  hd.onclick=()=>{if(!card.hidden){closeCard();fold(true)}else fold(!gOpen)};goals.append(hd);
+  const bd=el('div','gb');bd.append(el('p','t',done?a.well:a.sick));
+  const ul=el('div','need');a.needs.forEach((n,i)=>{const s=have[i];if(!s)return;const ok=s.h>=s.c,on=quest&&quest.id===a.id&&quest.i===i||n.clear&&work===n.clear,q=el(n.clean?'div':'button','nr'+(ok?' ok':'')+(on?' on':''));if(n.k||n.clear){const im=el('img');im.src=pics[n.pic||n.k[0]];im.alt='';q.append(im);q.onclick=()=>n.clear?goSite(n.clear):startQuest(a.id,i)}else{const d=el('span','im');d.innerHTML=ringSvg(s.h/s.c,ok);q.append(d)}
+    const t=el('span','tx',n.t);if(n.who)t.prepend(el('b','','Kuleana: '));if(s.over)t.append(' (too many! remove one)');if(n.e)t.append(el('small','',(n.who?'responsibility: ':'')+n.e));q.append(t,el('b','ct',ok?'✓':`${s.h}/${s.c}`));ul.append(q)});bd.append(ul);
+  if(done){const nx=AREAS.find(x=>!state.done[x.id]);if(nx){const b=el('button','go',`Next: ${nx.n}`);b.style.marginTop='.75rem';b.onclick=()=>visit(nx.id);bd.append(b)}}
+  goals.append(bd);bd.scrollTop=keep;dirty=true}
 function visit(id){hideIsle();flyTo(...AREAS[AI[id]].look);areaCard(id);dirty=true}
 function healed(a){hush();arm(null);sound('chime');flyTo(...a.look);closeCard();base(a.n+' is healthy!');card.append(el('p','t',a.well),el('p','yes',a.back));const nx=AREAS.find(x=>!state.done[x.id]);if(nx){const b=el('button','go',`Next: ${nx.n}`);b.style.marginTop='.75rem';b.onclick=()=>visit(nx.id);card.append(b)}dirty=true}
 function finale(){hush();arm(null);sound('win');moved=false;goHome();closeCard();base('ʻĀina momona!','land full of life');
@@ -531,7 +543,7 @@ $('#gx').onclick=()=>$('#grown').hidden=true;
 const askFresh=()=>{if(locked())return;if(busyA){stat('Still placing things. Try again in a moment.');return}$('#fresh').hidden=false;$('#yes').focus()};
 $('#clear').onclick=()=>askFresh();
 $('#no').onclick=()=>$('#fresh').hidden=true;
-const restore=async old=>{state.first=true;for(const[id,d]of old)put(id,d);judge();state.first=false;$('#hello').hidden=true;hideIsle(true);for(const[id,d]of old){if(!items.has(id))continue;write(id,d)}};
+const restore=async old=>{state.first=true;for(const[id,d]of old)put(id,d);judge();state.first=false;$('#hello').hidden=true;showing=(AREAS.find(a=>!state.done[a.id])||AREAS[0]).id;drawGoals();hideIsle(true);for(const[id,d]of old){if(!items.has(id))continue;write(id,d)}};
 $('#yes').onclick=async()=>{if(locked())return;$('#fresh').hidden=$('#grown').hidden=true;hush();clearTimeout(wait);if(rain){rain=null;clouds.visible=drops.visible=false}
   const old=[...items].map(([id,it])=>[id,{...it.d}]);undo.length=0;B.undo.disabled=true;for(const[id]of old)drop(id);if(old.length)did(()=>restore(old));
   endTour();setEra('now');goHome();hello();};
@@ -620,16 +632,16 @@ addEventListener('keydown',e=>{if(/INPUT/.test((e.target||{}).tagName))return;
 let TR=null;const tourBox=$('#tour'),spotBox=$('#spot'),SEEN='kailua-toured';
 const toured=()=>{try{return localStorage.getItem(SEEN)==='1'}catch{return false}};
 function hello(){const old=toured(),a=$('#how'),b=$('#start');a.textContent=old?'How to play':'Show me how to play';b.textContent=old?'Let’s help':'Skip, I know how';
-  a.classList.toggle('alt',old);b.classList.toggle('alt',!old);(old?b.after(a):a.after(b));$('#hello').hidden=false;showIsle();(old?b:a).focus({preventScroll:true})}
+  a.classList.toggle('alt',old);b.classList.toggle('alt',!old);(old?b.after(a):a.after(b));$('#hello').hidden=false;showing=null;drawGoals();showIsle();(old?b:a).focus({preventScroll:true})}
 const nextNeed=()=>{for(const a of AREAS)if(!state.done[a.id]){const i=a.needs.findIndex((n,k)=>n.k&&state.have[a.id][k].h<state.have[a.id][k].c&&!lockedKind(n.k[0]));if(i>=0)return{a:a.id,i}}return null};
 let turned=false,turnFrom=null;oc.addEventListener('start',()=>{turned=true;turnFrom=cam.position.clone()});
 function startTour(){
-  $('#hello').hidden=$('#grown').hidden=true;hideIsle(true);if(riding)endRide(false);if(rain){rain=null;clouds.visible=drops.visible=false}wake();hush();arm(null);closeCard();if(era!=='now')setEra('now');
+  showing=null;drawGoals();  $('#hello').hidden=$('#grown').hidden=true;hideIsle(true);if(riding)endRide(false);if(rain){rain=null;clouds.visible=drops.visible=false}wake();hush();arm(null);closeCard();if(era!=='now')setEra('now');
   const t=nextNeed(),site=Object.keys(SITES).find(s=>left(s)),touch=matchMedia('(pointer:coarse)').matches,A=t&&AREAS[AI[t.a]],S=[];
   S.push({t:'Look around',m:touch?'Slide one finger to turn the land. Pinch, or use + and −, to zoom.':'Drag the land to turn it. Scroll, or use + and −, to zoom.',go(){goHome(cam.position.length()>450);turned=false},ok:()=>turned&&turnFrom&&cam.position.distanceTo(turnFrom)>2.5&&!fly.on});
   if(t){
-    S.push({t:'Find out what a place needs',m:`These five places need your help. Tap ${A.n}.`,go(){closeCard()},at:()=>pb[t.a],ok:()=>showing===t.a});
-    S.push({t:'Pick a job',m:`This card shows what ${A.n} needs. Tap the box with the yellow ring.`,go(){if(showing!==t.a)visit(t.a)},at:()=>showing===t.a?card.querySelectorAll('.nr')[t.i]:null,ok:()=>quest&&quest.id===t.a});
+    S.push({t:'Find out what a place needs',m:`These five places need your help. Tap ${A.n}.`,go(){closeCard();showing=null;drawGoals()},at:()=>pb[t.a],ok:()=>showing===t.a});
+    S.push({t:'Pick a job',m:`Your goals for ${A.n} stay right here. Tap the box with the yellow ring.`,go(){if(showing!==t.a||!gOpen)visit(t.a)},at:()=>showing===t.a&&gOpen?goals.querySelectorAll('.nr')[t.i]:null,ok:()=>quest&&quest.id===t.a});
     S.push({t:'Put it on the land',m:()=>`Tap ${A.n} on the map to put it there. You can also drag pieces up from the tray.`,go(){if(!quest||quest.id!==t.a)startQuest(t.a,t.i);TR.n=items.size;const q=quest;showMe(armed,q&&q.id)},lost:()=>!quest&&items.size<=TR.n,ok:()=>items.size>TR.n&&[...items.values()].some(x=>x.ar&&x.ar.includes(t.a)&&state.note.get(x.id)&&state.note.get(x.id)[0]),wait:2600,yes:'You did it! The land is healing.'})}
   if(site)S.push({t:'Clear the way',m:`Some things have to go. ${SITES[site].do}`,go(){goSite(site);TR.n=left(site)},lost:()=>work!==site&&left(site)===TR.n,ok:()=>left(site)<TR.n,wait:1500,yes:'Nice work!'});
   S.push({t:'Make it rain',m:'Tap the blue button. Rain shows how the land is doing.',go(){hush();closeCard();goHome()},at:()=>B.rain,ok:()=>!!rain,wait:6500,yes:'Watch where the water goes. Is it clear or muddy?'});
@@ -644,7 +656,7 @@ function tourStep(i){const s=TR.S[i];if(!s){leaveTour();return}TR.i=i;TR.won=0;T
   if(i){const b=el('button','mini x2 bk','Back');b.onclick=()=>tourStep(i-1);row.append(b)}
   const n=el('button','mini',s.last?'Start':'Next');n.onclick=()=>tourStep(i+1);row.append(n);tourBox.append(row);tourBox.hidden=false;tourTick(performance.now(),true);s.go();tourTick(performance.now(),true);dirty=true}
 function endTour(){if(!TR)return;TR=null;tourBox.hidden=spotBox.hidden=true;dirty=true}
-function leaveTour(){endTour();try{localStorage.setItem(SEEN,'1')}catch{}hush();arm(null);const a=AREAS.find(a=>!state.done[a.id]);if(a)visit(a.id);else closeCard()}
+function leaveTour(){endTour();try{localStorage.setItem(SEEN,'1')}catch{}hush();arm(null);const a=AREAS.find(a=>!state.done[a.id]);if(a)visit(a.id);else{showing=AREAS[0].id;drawGoals();closeCard()}}
 function tourTick(now,force){
   if(!TR)return;const s=TR.S[TR.i],away=!!(drag&&drag.on)||!!riding;tourBox.style.visibility=away?'hidden':'';
   if(TR.won){if(now>TR.won){tourStep(TR.i+1);return}}
@@ -717,6 +729,7 @@ const frame=now=>{
   if(riding)stepRide(now);else offset();
   if(!riding)alive(now);
   if(!riding&&!fly.on)stepZoom();
+  drawGoals();
   const t=oc.target;if(!isleOn&&!fly.on){oc.maxDistance=farOut()*1.03;const tx=t.x,tz=t.z;t.x=Math.max(-52,Math.min(52,t.x));t.z=Math.max(-56,Math.min(56,t.z));cam.position.x+=t.x-tx;cam.position.z+=t.z-tz}if(isleOn&&!fly.on){const m=isleC(),tx=t.x,tz=t.z;t.x=Math.max(m.x-330,Math.min(m.x+330,t.x));t.z=Math.max(m.z-260,Math.min(m.z+260,t.z));cam.position.x+=t.x-tx;cam.position.z+=t.z-tz}if(!riding&&!fly.on)oc.update();stepTie(now);
   for(let i=pops.length;i--;){const p=pops[i],u=(now-p.t)/420;if(u>=1){p.m.scale.setScalar(p.s);pops.splice(i,1);R.shadowMap.needsUpdate=true}else p.m.scale.setScalar(p.s*(1+Math.sin(u*Math.PI*2.5)*.35*(1-u))*Math.min(1,u*3+.2));dirty=true}
   if(fly.on){const u=Math.min(1,(now-fly.t)/(fly.d||1300)),v=u*u*(3-2*u);oc.target.lerpVectors(fly.a,fly.b,v);{const A=new THREE.Spherical().setFromVector3(fly.p.clone().sub(fly.a)),B_=new THREE.Spherical().setFromVector3(fly.q.clone().sub(fly.b));let dt=B_.theta-A.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));A.radius=Math.exp(Math.log(A.radius)*(1-v)+Math.log(B_.radius)*v);A.theta+=dt*v;A.phi+=(B_.phi-A.phi)*v;cam.position.setFromSpherical(A).add(oc.target)}cam.lookAt(oc.target);if(u>=1)fly.on=0;dirty=true}
