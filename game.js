@@ -205,8 +205,8 @@ let pinch=null;const two=e=>{const[a,b]=e.touches;return{d:Math.hypot(a.clientX-
 addEventListener('touchstart',e=>{if(!onMap(e))return;pinch=e.touches.length===2?two(e):null;if(pinch){fly.on=0;zq=0;if(!turned){turned=true;turnFrom=cam.position.clone()}}});
 addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2||riding||performance.now()<zlock)return;const n=two(e);if(n.d>10)zoomBy(Math.pow(pinch.d/n.d,1.15),floor(n.x,n.y));pinch=n});
 for(const k of['touchend','touchcancel'])addEventListener(k,()=>pinch=null);
-{let dn=null,last=null;cv.addEventListener('pointerdown',e=>dn={x:e.clientX,y:e.clientY},true);cv.addEventListener('pointerup',e=>{const x=e.clientX,y=e.clientY,t=performance.now(),touch=e.pointerType==='touch';if(!dn||armed||Math.hypot(x-dn.x,y-dn.y)>8||(!isleOn&&(hit(x,y,touch)||siteHit(x,y,touch)))){last=null;return}
-  if(last&&t-last.t<380&&Math.hypot(x-last.x,y-last.y)<34){addZoom(-.75,x,y);last=null}else last={x,y,t}})}
+{let dn=null,last=null;cv.addEventListener('pointerdown',e=>dn={x:e.clientX,y:e.clientY},true);cv.addEventListener('pointerup',e=>{const x=e.clientX,y=e.clientY,t=e.timeStamp,touch=e.pointerType==='touch';if(!dn||armed||Math.hypot(x-dn.x,y-dn.y)>8||(!isleOn&&(hit(x,y,touch)||siteHit(x,y,touch)))){last=null;return}
+  if(last&&t-last.t<420&&Math.hypot(x-last.x,y-last.y)<34){addZoom(-.75,x,y);last=null}else last={x,y,t}})}
 $('#zin').onclick=()=>addZoom(-.45);$('#zout').onclick=()=>addZoom(.45);
 
 /* ---------- finding the spot under a finger ---------- */
