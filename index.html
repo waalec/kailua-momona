@@ -67,7 +67,7 @@ h1{font-size:1.5rem;line-height:1.1;font-weight:800;pointer-events:none}
 </style>
 <div id="top">
   <div><div id="ttl"><h1>Kailua Momona</h1><p id="stat" role="status">Opening the map…</p></div>
-    <div class="seg" role="group" aria-label="Time"><button id="ago" aria-pressed="false">Long ago</button><button id="now" aria-pressed="true">Today</button></div><div id="path" role="group" aria-label="Places to heal, from mauka to makai"></div></div>
+    <div class="seg"><button id="ago">Long ago: what we know</button></div><div id="path" role="group" aria-label="Places to heal, from mauka to makai"></div></div>
   <div id="side"></div>
 </div>
 <div id="zone" hidden></div>
@@ -129,6 +129,7 @@ body.isl #zoom{bottom:calc(var(--dock) + .8rem)}body.ride #zoom,body:has(#hello:
 @media(max-width:640px){#zoom{bottom:calc(var(--dock) + 5.5rem)}#zoom:has(~ #say:not([hidden])),#zoom:has(~ #card:not([hidden])){visibility:hidden}}
 @media(max-height:640px){#zoom{bottom:calc(var(--dock) + .75rem)}}
 #north{display:none;position:fixed;right:.9rem;top:.75rem;width:3.6rem;height:4.4rem;border-radius:1.2rem;background:var(--card);box-shadow:var(--shadow);place-items:center;align-content:center;font-size:1.05rem;line-height:1;z-index:1}#north .nx{width:2.2rem;height:2.2rem;color:#c2412d}#north b{font-weight:800}
+#past a{font-weight:700;color:inherit}#past .box .fine{margin-top:.2rem}#past .box{width:min(36rem,100%)}#past .box h3{margin-top:.9rem;font-size:1.15rem;color:var(--leaf)}#past .box h3+p{margin-top:.15rem}
 #ahu .box{width:min(36rem,100%)}#ahu .box h3{margin-top:.9rem;font-size:1.15rem;color:var(--leaf)}#ahu .box h3+p{margin-top:.15rem}#hello .gw{font:inherit;font-weight:800;color:var(--leaf)}
 .nest{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.4rem}.nest span{background:var(--soft);border-radius:.9rem;padding:.4rem .8rem;font-weight:700;line-height:1.2}.nest small{display:block;font-size:.85rem;font-weight:500}.nest .me{background:var(--sun);color:var(--sunink)}.nest i{font-style:normal;font-weight:800}
 #full{display:none;position:fixed;right:5.1rem;top:.75rem;width:3.6rem;height:4.4rem;border-radius:1.2rem;background:var(--card);box-shadow:var(--shadow);place-items:center;z-index:7}#full svg{width:1.9rem;height:1.9rem}.pill[hidden],#full[hidden]{display:none!important}
@@ -217,14 +218,22 @@ body.isl #goals,body.ride #goals,body:has(#hello:not([hidden])) #goals{display:n
 
 <div id="fresh" class="veil" style="z-index:7" role="dialog" aria-modal="true" aria-labelledby="freshh" hidden><div class="box"><h2 id="freshh">Start a new game?</h2><p>This clears everything on the map. Kailua will need help again.</p><p class="fine">Changed your mind? Press Undo before you leave the page.</p><div class="row"><button class="go" id="yes">Yes, new game</button><button class="go alt" id="no">Keep playing</button></div></div></div>
 
-<div id="ahu" class="veil" style="z-index:8" role="dialog" aria-modal="true" aria-labelledby="ahuh" hidden><div class="box"><button class="x" id="ahux" aria-label="Close">✕</button><h2 id="ahuh">What is an ahupuaʻa?</h2>
+<div id="past" class="veil" style="z-index:8" role="dialog" aria-modal="true" aria-labelledby="pasth" hidden><div class="box"><button class="x" data-shut aria-label="Close">✕</button><h2 id="pasth">Long ago: what we know</h2>
+<p>We do not draw a picture of old Kailua. No one we found has mapped it closely enough, and we will not guess. Here is what researchers and moʻolelo tell us.</p>
+<h3>Kawainui fed many people</h3><p>It was a freshwater fishpond of about 450 acres. Loʻi kalo with stone walls stood around it. Kailua was one of the largest Hawaiian settlements.</p><p class="fine">Kelly and Nakamura (1981) and Drigot and Seto (1982), cited in the <a href="https://www.ramsar.org/news/usa-designates-site-hawaiian-islands" target="_blank" rel="noopener">Ramsar wetland listing</a></p>
+<h3>People used a little land very well</h3><p>Across Hawaiʻi, people changed less than 15 of every 100 acres. That land gave them everything they needed.</p><p class="fine">Samuel M. Gon III, Stephanie Tom and Ulalia Woodside, <a href="https://doi.org/10.3390/su10103420" target="_blank" rel="noopener">ʻĀina Momona, Honua Au Loli</a> (2018)</p>
+<h3>There were many ways to farm</h3><p>Farmers grew kalo in loʻi, ʻuala on dry land, and mixed gardens of trees and crops on valley slopes.</p><p class="fine">Natalie Kurashima, Lucas Fortini and Tamara Ticktin, <a href="https://doi.org/10.1038/s41893-019-0226-1" target="_blank" rel="noopener">Nature Sustainability</a> (2019)</p>
+<h3>The moʻolelo remember the fish</h3><p>In the moʻolelo of Mākālei, the ancestor Haumea takes revenge on the rulers of Kailua. The Mākālei branch draws the fish out of Kawainui and Kaʻelepulu.</p><p class="fine">Johanna K. Stone, <a href="https://scholarspace.manoa.hawaii.edu/server/api/core/bitstreams/81e54acf-0543-46b6-8598-6ae2a54d98ba/content" target="_blank" rel="noopener">thesis in ʻōlelo Hawaiʻi</a>, Kawaihuelani, UH Mānoa (2014)</p>
+<div class="row"><button class="go" data-shut>Got it</button></div></div></div>
+
+<div id="ahu" class="veil" style="z-index:8" role="dialog" aria-modal="true" aria-labelledby="ahuh" hidden><div class="box"><button class="x" data-shut aria-label="Close">✕</button><h2 id="ahuh">What is an ahupuaʻa?</h2>
 <p><b>A section of land and sea, and the community that lives with it.</b> Many run from uka, the uplands, down to kai, the sea.</p>
 <h3>It holds what people need</h3><p>Trees and birds from uka. Kalo and other food from the farms below. Fish from the ponds and the reef. Fresh water ties them together.</p>
 <h3>Everyone has a kuleana</h3><p>Long ago, a chief led each ahupuaʻa. A konohiki looked after the land and water and helped people share. Families farmed, fished and cared for their place.</p>
 <h3>Where the name comes from</h3><p>Ahu is a pile of stones. Puaʻa is a pig. Some edges were marked with stones and a carved pig on top. A ridge or a big rock could be the edge too.</p>
 <h3>How the pieces fit</h3><div class="nest"><span>ʻIli<small>a smaller piece</small></span><i>›</i><span class="me">Ahupuaʻa<small>Kailua</small></span><i>›</i><span>Moku<small>Koʻolaupoko</small></span><i>›</i><span>Mokupuni<small>Oʻahu</small></span></div>
 <p>People still live by these names today. Do you know which ahupuaʻa you live in?</p>
-<p class="fine" id="ahus"></p><div class="row"><button class="go" id="ahub">Got it</button></div></div></div>
+<p class="fine" id="ahus"></p><div class="row"><button class="go" data-shut>Got it</button></div></div></div>
 
 <div id="grown" class="veil" hidden><div class="box"><button class="x" id="gx" aria-label="Close">✕</button><h2>For the teacher</h2>
 <div class="tools"><button class="go alt" id="bigb">Big screen</button><button class="go alt" id="snd">Sound: on</button><button class="go alt" id="fin">Finish for us</button><button class="go alt" id="vrb" hidden>Open in VR</button></div>
@@ -237,7 +246,7 @@ body.isl #goals,body.ride #goals,body:has(#hello:not([hidden])) #goals{display:n
 <h3>About the story</h3><p class="fine">The tired land at the start is a story, not a survey. The bare hills, muddy bay and gray town are exaggerated so children can see cause and effect, and real healing takes years. The numbers of plants and people are game rules.</p><p class="fine">The five clearing jobs are based on real issues, at approximate spots. The diversion is shared, not removed, because Waimānalo farmers rely on that water. The Kawainui levee is not a job here because it protects homes from floods. Children should never touch dumped rubbish, and the State’s mangrove days are for ages 18 and up.</p><p class="fine">People are doing this work in Kailua now, including Kauluakalana at Ulupō and Kawainui, and Hoʻokuaʻāina in Maunawili. They are not connected with this game.</p><h3>About the map</h3>
 <p class="fine">Heights are USGS elevation data, drawn 1.5 times taller than real life. The land boundary and streams come from the State of Hawaiʻi GIS. Edges between uka, kula and kai are approximate, and so are the reef line and the bay.</p>
 <p class="fine">The rest of Oʻahu uses the same elevation data, with moku and ahupuaʻa lines from State of Hawaiʻi GIS. It shows the shape of the land, not today’s towns and farms. The moving lines show how places are connected, not exact routes.</p>
-<p class="fine">“Long ago” is a picture to talk about, not a survey. It shows Kawainui as a fishpond of about 400 acres and leaves out the modern canals. Kaʻelepulu is drawn at today’s size.</p>
+<p class="fine">Earlier versions had a painted “Long ago” view. It was taken out because much of it was assumed. The healthy land in this game is a goal to design toward, not a picture of the past.</p>
 <p class="fine">Only Native Hawaiian historic sites are pinned. Kukuipilau Heiau is left out because its location is restricted. Heiau are fixed on the map and cannot be placed like toys.</p>
 <p class="fine">The words have not yet been reviewed by a kumu or by Kailua families. Please check them before using this in class.</p>
 <p class="fine">School symbols show preschools and schools with kindergarten or elementary grades inside the ahupuaʻa. Preschools and private schools come from 2021 State lists, so some may have moved, closed or opened since. Infant and toddler-only programs are left out, and so are Aikahi Elementary and Kamaʻāina Kids Aikahi, which sit outside the boundary used here.</p>
@@ -245,5 +254,5 @@ body.isl #goals,body.ride #goals,body:has(#hello:not([hidden])) #goals{display:n
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script src="content.js?v=10"></script><script src="models.js?v=10"></script><script src="game.js?v=10"></script>
+<script src="content.js?v=11"></script><script src="models.js?v=11"></script><script src="game.js?v=11"></script>
 </body></html>

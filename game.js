@@ -9,7 +9,8 @@ const ICON={
 const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 /* ---------- terrain ---------- */
-let G,Z,S,O,K,T,Wt,W,H,c,cx,cy,era='now',partsOn=false,placesOn=innerWidth>700,schoolsOn=true;
+let G,Z,S,O,K,T,Wt,W,H,c,cx,cy,partsOn=false,placesOn=innerWidth>700,schoolsOn=true;
+const era='now'; // the land as it is today. We do not draw an old Kailua: no source maps it closely enough.
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();
 const STOPS=[[0,'#a3b377'],[2.5,'#a9b57c'],[12,'#b4b67d'],[60,'#8fa561'],[160,'#668a4b'],[350,'#47713f'],[620,'#355f3b'],[960,'#5d7a55']].map(([m,h])=>[m,lin(h)]);
 const COL={rock:lin('#7b6a50'),water:lin('#2f95b8'),sand:lin('#efdfb2'),marsh:lin('#7d9a55'),near:lin('#7fd0c8'),far:lin('#2f86a6'),foam:lin('#eefaf8'),dirt:lin('#b07a4c'),glow:lin('#ffd23c'),mud:lin('#a07c4e'),grey:lin('#b3aca0'),dry:lin('#c9ad72'),choke:lin('#94824a'),uka:lin('#2f7d4a'),kula:lin('#e0a93a'),kai:lin('#2f8fc4')};
@@ -532,13 +533,15 @@ pill('help','How to play',()=>startTour());
 pill('isle','See Oʻahu',()=>showIsle(true)).classList.add('new');
 pill('fresh','New game',()=>askFresh()).classList.add('new');
 $('#side').children[0].classList.add('main');
-const setEra=e=>{era=e;court.visible=e==='now';bow.visible=state.all&&e==='now';$('#ago').setAttribute('aria-pressed',e==='ago');$('#now').setAttribute('aria-pressed',e==='now');closeCard();arm(null);for(const it of items.values())place(it);siteLook();tray();repaint()};
-$('#ago').onclick=()=>setEra('ago');$('#now').onclick=()=>setEra('now');
+const setEra=()=>{const e=era;court.visible=e==='now';bow.visible=state.all&&e==='now';closeCard();arm(null);for(const it of items.values())place(it);siteLook();tray();repaint()};
+
 const begin=()=>{$('#hello').hidden=true;try{localStorage.setItem(SEEN,'1')}catch{}wake()};
 $('#how').onclick=()=>startTour();
 $('#start').onclick=()=>{begin();hideIsle(true);if(!state.all)visit((AREAS.find(a=>!state.done[a.id])||AREAS[0]).id)};
 $('#gx').onclick=()=>$('#grown').hidden=true;
-{let from=null;const shut=()=>{$('#ahu').hidden=true;from&&from.focus({preventScroll:true})};$('#ahus').textContent='From: '+SOURCES.ahu;document.querySelectorAll('[data-ahu]').forEach(b=>b.onclick=()=>{from=b;$('#ahu').hidden=false;$('#ahu').scrollTop=0;$('#ahux').focus({preventScroll:true})});$('#ahux').onclick=$('#ahub').onclick=shut;$('#ahu').addEventListener('click',e=>{if(e.target===$('#ahu'))shut()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ahu').hidden){e.stopImmediatePropagation();shut()}},true)}
+{let from=null,cur=null;const shut=()=>{if(!cur)return;cur.hidden=true;cur=null;from&&from.focus({preventScroll:true})},show=(id,b)=>{from=b;cur=$(id);cur.hidden=false;cur.scrollTop=0;cur.querySelector('[data-shut]').focus({preventScroll:true})};
+  $('#ahus').textContent='From: '+SOURCES.ahu;document.querySelectorAll('[data-ahu]').forEach(b=>b.onclick=()=>show('#ahu',b));$('#ago').onclick=()=>show('#past',$('#ago'));document.querySelectorAll('[data-shut]').forEach(b=>b.onclick=shut);
+  for(const id of['#ahu','#past'])$(id).addEventListener('click',e=>{if(e.target===$(id))shut()});addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){e.stopImmediatePropagation();shut()}},true)}
 // new game: clear the land, then go back to the welcome screen. Undo brings the last game back.
 const askFresh=()=>{if(locked())return;if(busyA){stat('Still placing things. Try again in a moment.');return}$('#fresh').hidden=false;$('#yes').focus()};
 $('#clear').onclick=()=>askFresh();
@@ -709,7 +712,7 @@ function vrShelf(){ // the pieces the next place still needs float in front of y
   const A=AREAS.find(a=>!state.done[a.id]),h=A&&state.have[A.id],sig=(A?A.id+h.map(x=>x.h).join():'all')+!!vr.stand;if(sig===vr.sig)return;vr.sig=sig;vr.shelf.forEach(m=>{rig.remove(m);m.userData.free&&m.userData.free()});vr.shelf=[];
   const put=(m,x,y,z,f)=>{m.position.set(x,y,z);m.userData.f=f;rig.add(m);vr.shelf.push(m)};
   put(sign(A?A.n+' needs you':'ʻĀina momona!',A?A.needs.map((n,i)=>`${n.k?KINDS[n.k[0]].n:n.clear?SITES[n.clear].n:'Clean water'} ${h[i].h}/${h[i].c}`).join('   '):'Kailua is full of life',.95),0,1.72,-1.55);
-  put(sign('Make it rain',null,.3),.62,1.28,-.75,()=>{rainVR()});vr.shelf[1].rotation.y=-.6;put(sign(era==='now'?'Long ago':'Today',null,.3),-.62,1.28,-.75,()=>{setEra(era==='now'?'ago':'now');vr.sig=''});vr.shelf[2].rotation.y=.6;
+  put(sign('Make it rain',null,.3),.62,1.28,-.75,()=>{rainVR()});vr.shelf[1].rotation.y=-.6;
   if(A){const ks=[...new Set(A.needs.flatMap((n,i)=>n.k&&h[i].h<h[i].c?n.k:[]))];ks.forEach((k,i)=>{const m=new THREE.Mesh(MODELS(k),mat);m.scale.setScalar(.05);m.userData.k=k;const x=(i-(ks.length-1)/2)*.2;put(m,x,.98,-.52);const t=sign(KINDS[k].n,null,.17);put(t,x,.93,-.48)});if(!ks.includes(vr.hold))vr.hold=ks[0];vr.shelf.forEach(m=>m.userData.k&&(m.userData.big=m.userData.k===vr.hold))}}
 const rainVR=()=>{startRain();closeCard()};
 function vrFrame(){const now=performance.now();stepEase(now);if(rain)stepRain(now);if(!card.hidden)card.hidden=true;vrShelf();const t=now/1000;
