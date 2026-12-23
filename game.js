@@ -5,7 +5,7 @@ const ICON={
   label:'<path d="M3 5h11l6 7-6 7H3z"/><path d="M7 12h6"/>',parts:'<path d="M2 20 9 6l4 7 3-4 6 11z"/>',places:'<path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.300"/>',
   schools:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V17c3 2.500 9 2.500 12 0v-5.500M22 9v6"/>',pencil:'<path d="M5 19l1-4.500L16 4.500l3.500 3.500L9.500 18z"/>',blocks:'<path d="M3.500 12.500h7.500v7.500H3.500zM13 12.500h7.500v7.500H13zM8.200 4h7.600v7H8.200z"/>',
   drop:'<path d="M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z"/>',labels:'<path d="M4 6h16M4 12h16M4 18h10"/>',
-  rain:'<path d="M7 13a4 4 0 1 1 1-7.900A5 5 0 0 1 17.500 7 3 3 0 0 1 17 13z"/><path d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>',undo:'<path d="M4 9h10a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>',home:'<path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="8"/>',snd:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/>',mute:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.200 9.300a2.900 2.900 0 1 1 4.200 2.700c-.9.5-1.400 1-1.400 2M12 17v.1"/>',isle:'<path d="M3 14c2-5 5-8 9-8s6 3 9 8c-5 3-13 3-18 0z"/><path d="M14 9l2.500 5.500"/>',fresh:'<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v5h-5"/>',grown:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>'};
+  rain:'<path d="M7 13a4 4 0 1 1 1-7.900A5 5 0 0 1 17.500 7 3 3 0 0 1 17 13z"/><path d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>',undo:'<path d="M4 9h10a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>',home:'<path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="8"/>',snd:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/>',full:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',unfull:'<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',mute:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.200 9.300a2.900 2.900 0 1 1 4.200 2.700c-.9.5-1.400 1-1.400 2M12 17v.1"/>',isle:'<path d="M3 14c2-5 5-8 9-8s6 3 9 8c-5 3-13 3-18 0z"/><path d="M14 9l2.500 5.500"/>',fresh:'<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v5h-5"/>',grown:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>'};
 const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 /* ---------- terrain ---------- */
@@ -514,6 +514,7 @@ pill('home','See it all',()=>{closeCard();goHome()});
 pill('labels','Labels',()=>{closeCard();base('Labels','show or hide');const w=el('div','need'),row=(t,sub,on,f)=>{const b=el('button','nr'+(on()?' ok':''));const x=el('span','tx');x.append(el('b','',t),el('span','',' '+sub));b.append(x,el('b','ct',on()?'✓':''));b.setAttribute('aria-pressed',on());b.onclick=()=>{f();b.classList.toggle('ok',on());b.setAttribute('aria-pressed',on());b.lastChild.textContent=on()?'✓':''};w.append(b)};
   row('Parts','of the ahupuaʻa',()=>partsOn,()=>{partsOn=!partsOn;repaint()});row('Places','and heiau',()=>placesOn,()=>{placesOn=!placesOn;dirty=true});row('Schools','in Kailua today',()=>schoolsOn,()=>{schoolsOn=!schoolsOn;dirty=true});card.append(w)});
 pill('grown','Teacher',()=>$('#grown').hidden=false);
+pill('full','Full screen',()=>goFull(!isFull()));
 pill('snd','Sound on',()=>setSound(!soundOn));
 pill('help','How to play',()=>startTour());
 pill('isle','See Oʻahu',()=>showIsle(true)).classList.add('new');
@@ -657,8 +658,13 @@ function tourTick(now,force){
   if(b){const m=6;Object.assign(spotBox.style,{left:b.left-m+'px',top:b.top-m+'px',width:b.width+2*m+'px',height:b.height+2*m+'px'})}}
 
 /* ---------- big screen: TV or projector ---------- */
-function bigScreen(v){big=v;document.body.classList.toggle('big',v);$('#dock').classList.toggle('slim',v);$('#bigb').textContent=v?'Leave big screen':'Big screen';const d=document,E=d.documentElement;
-  try{if(v&&!d.fullscreenElement&&!d.webkitFullscreenElement){const f=E.requestFullscreen||E.webkitRequestFullscreen;const p=f&&f.call(E);p&&p.catch&&p.catch(()=>{})}else if(!v&&(d.fullscreenElement||d.webkitFullscreenElement)){const p=(d.exitFullscreen||d.webkitExitFullscreen).call(d);p&&p.catch&&p.catch(()=>{})}}catch{}
+const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFull(v){const d=document,E=d.documentElement;try{const f=v?E.requestFullscreen||E.webkitRequestFullscreen:d.exitFullscreen||d.webkitExitFullscreen,p=f&&v!==isFull()&&f.call(v?E:d);p&&p.catch&&p.catch(()=>{})}catch{}}
+const fullLook=()=>{const v=isFull(),t=v?'Exit full screen':'Full screen';for(const b of[B.full,$('#full')]){b.innerHTML=svg(v?'unfull':'full');b.title=t;b.setAttribute('aria-label',t)}B.full.append(el('span','',t))};
+$('#full').onclick=()=>goFull(!isFull());for(const k of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(k,fullLook);fullLook();
+B.full.hidden=$('#full').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled); // iPhones cannot do this
+function bigScreen(v){big=v;document.body.classList.toggle('big',v);$('#dock').classList.toggle('slim',v);$('#bigb').textContent=v?'Leave big screen':'Big screen';
+  goFull(v);
   moved=false;size()}
 $('#bigb').onclick=()=>{$('#grown').hidden=true;bigScreen(!big)};
 
