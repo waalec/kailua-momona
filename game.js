@@ -5,7 +5,7 @@ const ICON={
   label:'<path d="M3 5h11l6 7-6 7H3z"/><path d="M7 12h6"/>',parts:'<path d="M2 20 9 6l4 7 3-4 6 11z"/>',places:'<path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.300"/>',
   schools:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V17c3 2.500 9 2.500 12 0v-5.500M22 9v6"/>',pencil:'<path d="M5 19l1-4.500L16 4.500l3.500 3.500L9.500 18z"/>',blocks:'<path d="M3.500 12.500h7.500v7.500H3.500zM13 12.500h7.500v7.500H13zM8.200 4h7.600v7H8.200z"/>',
   drop:'<path d="M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z"/>',labels:'<path d="M4 6h16M4 12h16M4 18h10"/>',
-  rain:'<path d="M7 13a4 4 0 1 1 1-7.900A5 5 0 0 1 17.500 7 3 3 0 0 1 17 13z"/><path d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>',undo:'<path d="M4 9h10a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>',home:'<path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="8"/>',fresh:'<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v5h-5"/>',grown:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>'};
+  rain:'<path d="M7 13a4 4 0 1 1 1-7.900A5 5 0 0 1 17.500 7 3 3 0 0 1 17 13z"/><path d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3"/>',undo:'<path d="M4 9h10a5 5 0 0 1 0 10H8"/><path d="M8 5 4 9l4 4"/>',home:'<path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="8"/>',snd:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/>',mute:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.200 9.300a2.900 2.900 0 1 1 4.200 2.700c-.9.5-1.400 1-1.400 2M12 17v.1"/>',fresh:'<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v5h-5"/>',grown:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.1"/>'};
 const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 /* ---------- terrain ---------- */
@@ -123,14 +123,16 @@ const oc=new THREE.OrbitControls(cam,cv);oc.enableDamping=!calm;oc.dampingFactor
 const vo={x:0,y:0,tx:0,ty:0};let moved=false,big=false,riding=null,inVR=false;
 const RS=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)/16;
 const dockTop=()=>document.body.classList.contains('ride')?innerHeight:innerHeight-$('#dock').getBoundingClientRect().height;
+const tourTop=()=>{const e=$('#tour');return!e.hidden&&!document.body.classList.contains('ride')?Math.min(e.getBoundingClientRect().bottom,innerHeight*.5):0}; // the tutorial box sits over the top of the map
+const freeBot=()=>innerWidth<641&&tourTop()&&!$('#say').hidden?$('#say').getBoundingClientRect().top:dockTop();
 const offset=now=>{ // how far to slide the picture so panels do not cover it
-  vo.ty=(innerHeight-dockTop())/2;vo.tx=!$('#card').hidden&&innerWidth>900?$('#card').getBoundingClientRect().width/2:0;if(document.body.classList.contains('ride')){vo.tx=0;vo.ty=innerHeight*.09}
+  vo.ty=(innerHeight-freeBot()-tourTop())/2;vo.tx=!$('#card').hidden&&innerWidth>900?$('#card').getBoundingClientRect().width/2:0;if(document.body.classList.contains('ride')){vo.tx=0;vo.ty=innerHeight*.09}
   const k=now||calm?1:.14;if(Math.abs(vo.tx-vo.x)+Math.abs(vo.ty-vo.y)<.4&&!now)return;vo.x+=(vo.tx-vo.x)*k;vo.y+=(vo.ty-vo.y)*k;cam.setViewOffset(innerWidth,innerHeight,vo.x,vo.y,innerWidth,innerHeight);dirty=true};
-const homeD=()=>{const vis=dockTop()-30,side=innerWidth<641?16:innerWidth<innerHeight?90*RS():300*RS();return Math.max(214*.81*innerHeight/vis,214*.82*innerHeight/(innerWidth-side))};
+const homeD=()=>{const vis=dockTop()-30-tourTop(),side=innerWidth<641?16:innerWidth<innerHeight?90*RS():300*RS();return Math.max(214*.81*innerHeight/vis,214*.82*innerHeight/(innerWidth-side))};
 const goHome=()=>{fly.on=0;oc.target.set(3,0,3);cam.position.set(.5,.72,-.62).normalize().multiplyScalar(homeD()).add(oc.target);offset(true);oc.update();moved=false;dirty=true};
 const fly={on:0};
 oc.addEventListener('start',()=>{moved=true;fly.on=0});
-const scaleUI=()=>{const w=innerWidth,h=innerHeight,b=w<641?16:Math.max(16,Math.min(w/58,h/54,24));document.documentElement.style.fontSize=(big&&w>640?Math.min(b*1.4,h/30,34):b).toFixed(2)+'px';document.documentElement.style.setProperty('--dock',$('#dock').getBoundingClientRect().height+'px');for(const t of tags)t.w=t.h=t.W=0};
+const scaleUI=()=>{const w=innerWidth,h=innerHeight,b=w<641?16:Math.max(16,Math.min(w/58,h/54,24));document.documentElement.style.fontSize=(big&&w>640?Math.min(b*1.4,h/30,34):b).toFixed(2)+'px';document.documentElement.style.setProperty('--dock',$('#dock').getBoundingClientRect().height+'px');document.documentElement.style.setProperty('--side',$('#side').getBoundingClientRect().height+'px');for(const t of tags)t.w=t.h=t.W=0};
 const size=()=>{if(inVR)return;scaleUI();fits();R.setPixelRatio(Math.min(1.75,devicePixelRatio));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();offset(true);if(!moved&&!riding)goHome();dirty=true};
 const fits=()=>{const t=$('#tray');t.classList.toggle('fits',t.scrollWidth<=t.clientWidth+4)};
 const refit=()=>{if(inVR)return;scaleUI();fits();if(!moved&&!riding)goHome();dirty=true};
@@ -195,7 +197,6 @@ function judge(){
   const goal=[...state.prog.slice(0,4),(state.prog[0]+state.prog[1]+state.prog[2]+state.prog[3])/4*.85+state.prog[4]*.15];if(state.all)goal[4]=1;
   if(goal.some((g,i)=>g!==ease.to[i])){ease.from=[...seen];ease.to=goal;ease.t=performance.now();ease.n=0;if(calm||state.first)ease.t=-1e5}
   paths();if(AREAS.some(a=>!!was[a.id]!==state.done[a.id]))tray();
-  $('#again').hidden=!items.size||locked();
   const quiet=state.first;
   if(!quiet&&!mute){const nw=AREAS.find(a=>state.done[a.id]&&!was[a.id]);if(state.all&&!wasAll)later(finale);else if(nw)later(()=>healed(nw))}
 }
@@ -222,46 +223,16 @@ function put(id,d,pop){
 const drop=id=>{const it=items.get(id);if(!it)return;if(it.mesh)sc.remove(it.mesh);if(it.tag){it.tag.b.remove();tags.splice(tags.indexOf(it.tag),1)}items.delete(id);if(it.d.k==='clear')siteLook();if(open===id)closeCard();redraw(true);rejudge()};
 
 /* ---------- saving: shared class map, or this device ---------- */
-let col=null,mode='wait';const mine=new Set(),KEY='kailua-ahupuaa-q4x7mb'; // earlier rounds stay under 'kailua-ahupuaa-v1' and in the shared 'items' collection
-const stat=t=>$('#stat').textContent=t;
-const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify([...items].map(([i,v])=>[i,v.d])))}catch{}};
-const busy=new Map(); // one write at a time for each thing
-const write=(id,d)=>{
-  if(mode==='wait'){d?mine.add(id):mine.delete(id);return}
-  if(mode==='local'){d?mine.add(id):mine.delete(id);keepLocal();return}
-  if(mode==='look')return;
-  const go=()=>(d?col.doc(id).set(d):col.doc(id).delete()).then(()=>stat('Class map'),e=>{
-    if(e&&e.code==='invalid_argument'){mode='look';stat('You can look at this map, but not change it.');resync()}
-    else stat(e&&e.code==='quota_exceeded'?'The map is full. Ask a grown-up to clear it.':'That did not save. Try again.')});
-  const p=(busy.get(id)||Promise.resolve()).then(go);busy.set(id,p);p.then(()=>busy.get(id)===p&&busy.delete(id));
-};
-let lastSnap=null;
-const resync=()=>{if(!lastSnap)return;const seen=new Set(lastSnap.docs.map(d=>d.id));for(const id of[...items.keys()])if(!seen.has(id)&&!mine.has(id))drop(id);for(const d of lastSnap.docs)put(d.id,d.data())};
-const useLocal=()=>{mode='local';setTimeout(()=>{judge();state.first=false},0);stat('Saved on this device only');try{for(const[i,d]of JSON.parse(localStorage.getItem(KEY)||'[]'))if(!items.has(i))put(i,d)}catch(e){console.error(e)}};
-(async()=>{
-  await 0; // let the rest of the page set up first
-  const slow=setTimeout(()=>{if(mode==='wait')useLocal()},12000);
-  const db=window.claude&&window.claude.use?await window.claude.use('db').catch(()=>null):null;
-  if(!db){clearTimeout(slow);if(mode==='wait')useLocal();return}
-  const cl=db.collection('items_q4x7mb');
-  cl.limit(600).onSnapshot(s=>{
-    if(mode==='wait'||mode==='local'){
-      if(s.metadata.fromCache)return;
-      clearTimeout(slow);col=cl;
-      if(mode==='local'){const made=new Set(mine);for(const id of[...items.keys()])if(!made.has(id))drop(id)}
-      mode='share';state.first=true;setTimeout(()=>{judge();state.first=false},0);stat('Class map');const send=[...mine];mine.clear();
-      lastSnap=s;const seen=new Set(send);for(const d of s.docs){seen.add(d.id);put(d.id,d.data())}
-      send.forEach(id=>{const it=items.get(id);if(it){mine.add(id);write(id,it.d);setTimeout(()=>mine.delete(id),8000)}});return}
-    lastSnap=s;const n=new Set(s.docs.map(d=>d.id));
-    for(const id of[...items.keys()])if(!n.has(id)&&!busy.has(id)&&!mine.has(id))drop(id);
-    for(const ch of s.docChanges())if(ch.type!=='removed'&&!busy.has(ch.doc.id))put(ch.doc.id,ch.doc.data(),ch.type==='added');
-  },()=>{clearTimeout(slow);if(mode==='wait')useLocal();else{mode='look';stat('The class map stopped updating. Open the page again.')}});
-})();
+// Nothing is saved: every visit, and every refresh, starts a new game.
+const mode='local',stat=t=>$('#stat').textContent=t,write=()=>{};
+const homeStat=()=>{if(!armed)stat(`${AREAS.filter(a=>state.done[a.id]).length} of ${AREAS.length} places healthy`)};
+try{for(const k of['kailua-ahupuaa-v1','kailua-ahupuaa-q4x7mb'])localStorage.removeItem(k)}catch{}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()}); // Back button: do not bring an old game back
 const undo=[];const did=f=>{undo.push(f);if(undo.length>40)undo.shift();B.undo.disabled=false};
 const save=(id,d,note=true)=>{const old=items.get(id)?{...items.get(id).d}:null;if(note)did(()=>old?save(id,old,false):kill(id,false));put(id,d,!old);write(id,d)};
 const kill=(id,note=true)=>{const it=items.get(id);if(!it)return;const old={...it.d};if(note)did(()=>save(id,old,false));drop(id);write(id,null)};
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const locked=()=>mode==='look';
+const locked=()=>false;
 
 /* ---------- labels floating over the land ---------- */
 const tags=[],v3=new THREE.Vector3();
@@ -284,7 +255,7 @@ function layPins(){
 }
 PLACES.forEach(p=>fixed(p,p.big?'big':p.reg?'reg':'',p.big?0:p.reg?1:3,()=>(p.big||placesOn)&&(era==='now'||!p.now)));
 function layTags(){
-  const used=[],more=[],dots=layPins(),dt=dockTop(),pan=['#ttl','#top .seg','#path','#side','#key','#card','#say'].map(q=>$(q)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
+  const used=[],more=[],dots=layPins(),dt=dockTop(),pan=['#ttl','#top .seg','#path','#side','#key','#card','#say','#tour'].map(q=>$(q)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
   for(const t of[...tags].sort((a,b)=>a.rank-b.rank)){
     let ok=t.at&&(!t.on||t.on());
     if(ok){if(!t.w)t.b.classList.remove('two');v3.copy(t.at);v3.y+=t.rank===0?1.6:t.cls==='krc'?0:.5;v3.project(cam);
@@ -376,7 +347,7 @@ function drawSay(title,msg,kind,opt={}){
   if(opt.show){const b=el('button','mini','Show me');b.onclick=()=>showMe(...opt.show);sayBox.append(b)}
   const x=el('button','mini x2','✕');x.setAttribute('aria-label','Close');x.onclick=()=>{hush();arm(null)};sayBox.append(x);sayBox.hidden=false}
 function startQuest(id,i){ // tap a job on a place's card, then tap the land until it is done
-  const n=AREAS[AI[id]].needs[i],k=n.k[0];if(locked())return;if(era==='ago'&&KINDS[k].tab==='now')setEra('now');tab=KINDS[k].tab;tray();closeCard();quest={id,i};arm(k,1);if(big&&!LS.on)$('#dock').classList.add('slim');
+  const n=AREAS[AI[id]].needs[i],k=n.k[0];if(locked())return;if(era==='ago'&&KINDS[k].tab==='now')setEra('now');tab=KINDS[k].tab;tray();closeCard();quest={id,i};arm(k,1);if(big)$('#dock').classList.add('slim');
   const h=state.have[id][i];drawSay(n.t,'Tap the land where it belongs.','',{pic:k,count:`${h.h}/${h.c}`,n})}
 function say(id){const it=items.get(id);if(!it)return;const k=it.d.k,K_=KINDS[k];if(!K_)return;const z=zoneAt(it.pos.x,it.pos.z),fits=z&&(K_.z.some(a=>z.set.includes(a))||k==='kalo'&&it.ar&&it.ar.includes('kahawai')),nt=state.note.get(id);
   const q=quest,n=q&&AREAS[AI[q.id]].needs[q.i],h=q&&state.have[q.id][q.i],good=nt&&nt[0],bad=!fits?K_.h:nt&&!nt[0]?nt[1]:q&&!good?(it.ar&&it.ar.includes(q.id)?'':`That is outside ${AREAS[AI[q.id]].n}. Try closer.`):'';
@@ -421,10 +392,10 @@ $('#nox').onclick=()=>$('#name').hidden=true;
 /* ---------- tray ---------- */
 let tab='uka';const lockedKind=k=>LOCKED[k]&&!state.done[LOCKED[k]];
 const sayLocked=k=>{const a=AREAS[AI[LOCKED[k]]];closeCard();base(KINDS[k].n,KINDS[k].e);card.append(el('p','t',`${KINDS[k].n} will come back when ${a.n} is healthy again.`));const b=el('button','go',`Help ${a.n}`);b.style.marginTop='.75rem';b.onclick=()=>visit(a.id);card.append(b);dirty=true};
-const arm=(k,keep)=>{armed=k;if(!keep&&quest)hush();$('#tags').classList.toggle('off',!!k);document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-pressed',t.dataset.k===k));if(k&&!keep)drawSay(k==='label'?'Label':KINDS[k].n,'Tap the land to put it there.','',{pic:k==='label'?null:k});else if(!k&&!sayBox.hidden&&/Tap the land/.test(sayBox.textContent))sayBox.hidden=true;if(k)stat('Now tap the map to put it there.');else if(mode!=='wait'&&mode!=='look')stat(mode==='share'?'Class map':'Saved on this device only')};
+const arm=(k,keep)=>{armed=k;if(!keep&&quest)hush();$('#tags').classList.toggle('off',!!k);document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-pressed',t.dataset.k===k));if(k&&!keep)drawSay(k==='label'?'Label':KINDS[k].n,'Tap the land to put it there.','',{pic:k==='label'?null:k});else if(!k&&!sayBox.hidden&&/Tap the land/.test(sayBox.textContent))sayBox.hidden=true;if(k)stat('Now tap the map to put it there.');else homeStat()};
 function tray(){
   $('#tabs').textContent='';$('#tray').textContent='';if(era==='ago'&&tab==='now')tab='kula';
-  for(const[id,n,e]of TABS){if(era==='ago'&&id==='now')continue;const b=el('button');b.append(el('b','',n),el('i','',' '+e));b.setAttribute('role','tab');b.setAttribute('aria-selected',id===tab);b.onclick=()=>{if(big&&!LS.on)$('#dock').classList.toggle('slim',tab===id&&!$('#dock').classList.contains('slim'));tab=id;tray();$('#tray').scrollLeft=0};$('#tabs').append(b)}
+  for(const[id,n,e]of TABS){if(era==='ago'&&id==='now')continue;const b=el('button');b.append(el('b','',n),el('i','',' '+e));b.setAttribute('role','tab');b.setAttribute('aria-selected',id===tab);b.onclick=()=>{if(big)$('#dock').classList.toggle('slim',tab===id&&!$('#dock').classList.contains('slim'));tab=id;tray();$('#tray').scrollLeft=0};$('#tabs').append(b)}
   const add=(k,n,pic)=>{const b=el('button','tile');b.dataset.k=k;b.setAttribute('aria-pressed',false);if(pic){const i=el('img');i.src=pic;i.alt='';i.draggable=false;b.append(i);if(lockedKind(k)){b.classList.add('lock');const l=el('b','lk','?');b.append(l)}}else b.innerHTML=svg('label');b.append(el('span','',n));const en=KINDS[k]&&(KINDS[k].tab==='now'?KINDS[k].s:KINDS[k].e);if(en)b.append(el('small','',en));
     b.addEventListener('pointerdown',e=>{if(!locked()&&!lockedKind(k)&&e.button===0)startDrag(e,{kind:k})});b.addEventListener('click',()=>{if(b._skip){b._skip=0;return}if(lockedKind(k)){sayLocked(k);return}if(!locked())arm(armed===k?null:k)});$('#tray').append(b)};
   add('label','Label');for(const k in KINDS)if(KINDS[k].tab===tab)add(k,KINDS[k].n,pics[k]);fits();
@@ -448,7 +419,7 @@ const stepRain=now=>{const t=(now-rain.t)/1000;let i=0;
 const flyTo=(e,n,d)=>{moved=true;const[x,z]=e2w(e,n),to=new THREE.Vector3(x,0,z),k=d*(innerWidth<640?1.5:1)*Math.max(.9,.78*innerHeight/dockTop()),off=new THREE.Vector3(.45,.66,-.6).normalize().multiplyScalar(k);if(calm){oc.target.copy(to);cam.position.copy(to).add(off);oc.update();dirty=true}else Object.assign(fly,{on:1,t:performance.now(),a:oc.target.clone(),b:to,p:cam.position.clone(),q:to.clone().add(off)})};
 const ringSvg=(p,done)=>`<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--soft)" stroke-width="7"/><circle cx="22" cy="22" r="18" fill="none" opacity="${p?1:0}" stroke="${done?'#2fa866':'#2f95b8'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(p*113.1).toFixed(1)} 200" transform="rotate(-90 22 22)"/>${done?'<path d="M14 23l6 6 11-13" fill="none" stroke="#2fa866" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M22 11c4 5.500 6.500 8.500 6.500 12a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-12z" fill="#2f95b8" opacity="'+(.25+p*.75).toFixed(2)+'"/>'}</svg>`;
 const pb={};AREAS.forEach(a=>{const b=el('button','step');b.onclick=()=>visit(a.id);$('#path').append(b);pb[a.id]=b});
-function paths(){AREAS.forEach((a,i)=>{const b=pb[a.id],h=state.have[a.id]||[],n=h.reduce((s,x)=>s+x.h,0),c=h.reduce((s,x)=>s+x.c,0);b.innerHTML=ringSvg(state.prog[i],state.done[a.id]);const nm=el('span','',a.n);nm.append(el('small','',a.e));b.append(nm);b.setAttribute('aria-label',`${a.n}, ${a.e}: ${n} of ${c}${state.done[a.id]?', healthy':''}`)});if(showing)areaCard(showing)}
+function paths(){AREAS.forEach((a,i)=>{const b=pb[a.id],h=state.have[a.id]||[],n=h.reduce((s,x)=>s+x.h,0),c=h.reduce((s,x)=>s+x.c,0);b.innerHTML=ringSvg(state.prog[i],state.done[a.id]);const nm=el('span','',a.n);nm.append(el('small','',a.e));b.append(nm);b.setAttribute('aria-label',`${a.n}, ${a.e}: ${n} of ${c}${state.done[a.id]?', healthy':''}`)});if(showing)areaCard(showing);homeStat()}
 let showing=null;
 function areaCard(id){const a=AREAS[AI[id]];hush();closeCard();showing=id;base(a.n,a.e);card.append(el('p','t',state.done[id]?a.well:a.sick));
   const ul=el('div','need');a.needs.forEach((n,i)=>{const s=state.have[id][i],ok=s.h>=s.c,r=el(n.clean?'div':'button','nr'+(ok?' ok':''));if(n.k||n.clear){const im=el('img');im.src=pics[n.pic||n.k[0]];im.alt='';r.append(im);r.onclick=()=>n.clear?goSite(n.clear):startQuest(id,i)}else{const d=el('span','im');d.innerHTML=ringSvg(s.h/s.c,ok);r.append(d)}
@@ -469,24 +440,25 @@ pill('undo','Undo',()=>{const f=undo.pop();if(f&&!locked())f();B.undo.disabled=!
 pill('home','See it all',()=>{closeCard();goHome()});
 pill('labels','Labels',()=>{closeCard();base('Labels','show or hide');const w=el('div','need'),row=(t,sub,on,f)=>{const b=el('button','nr'+(on()?' ok':''));const x=el('span','tx');x.append(el('b','',t),el('span','',' '+sub));b.append(x,el('b','ct',on()?'✓':''));b.setAttribute('aria-pressed',on());b.onclick=()=>{f();b.classList.toggle('ok',on());b.setAttribute('aria-pressed',on());b.lastChild.textContent=on()?'✓':''};w.append(b)};
   row('Parts','of the ahupuaʻa',()=>partsOn,()=>{partsOn=!partsOn;repaint()});row('Places','and heiau',()=>placesOn,()=>{placesOn=!placesOn;dirty=true});row('Schools','in Kailua today',()=>schoolsOn,()=>{schoolsOn=!schoolsOn;dirty=true});card.append(w)});
-pill('grown','Teacher',()=>{$('#share').textContent=mode==='share'?'This is one shared class map. Everyone you share it with as a Contributor builds on it together, signed in to a Claude account. Claude accounts are for adults, so a grown-up signs in on each device.':mode==='look'?'You can look at this shared map but cannot change it. Ask its owner for contributor access.':'This map is saved in this browser only.';$('#grown').hidden=false});
+pill('grown','Teacher',()=>$('#grown').hidden=false);
+pill('snd','Sound on',()=>setSound(!soundOn));
+pill('help','How to play',()=>startTour());
 pill('fresh','New game',()=>askFresh()).classList.add('new');
 $('#side').children[0].classList.add('main');
 const setEra=e=>{era=e;court.visible=e==='now';bow.visible=state.all&&e==='now';$('#ago').setAttribute('aria-pressed',e==='ago');$('#now').setAttribute('aria-pressed',e==='now');closeCard();arm(null);for(const it of items.values())place(it);siteLook();tray();repaint()};
 $('#ago').onclick=()=>setEra('ago');$('#now').onclick=()=>setEra('now');
-const begin=()=>{$('#hello').hidden=true;wake()};
-$('#teach').onclick=()=>{begin();lesson(0)};
+const begin=()=>{$('#hello').hidden=true;try{localStorage.setItem(SEEN,'1')}catch{}wake()};
+$('#how').onclick=()=>startTour();
 $('#start').onclick=()=>{begin();if(!state.all)visit((AREAS.find(a=>!state.done[a.id])||AREAS[0]).id)};
 $('#gx').onclick=()=>$('#grown').hidden=true;
 // new game: clear the land, then go back to the welcome screen. Undo brings the last game back.
 const askFresh=()=>{if(locked())return;if(busyA){stat('Still placing things. Try again in a moment.');return}$('#fresh').hidden=false;$('#yes').focus()};
-$('#clear').onclick=$('#again').onclick=()=>askFresh();
+$('#clear').onclick=()=>askFresh();
 $('#no').onclick=()=>$('#fresh').hidden=true;
-const restore=async old=>{state.first=true;for(const[id,d]of old)put(id,d);judge();state.first=false;$('#hello').hidden=true;for(const[id,d]of old){if(!items.has(id))continue;write(id,d);if(mode==='share')await busy.get(id)}};
+const restore=async old=>{state.first=true;for(const[id,d]of old)put(id,d);judge();state.first=false;$('#hello').hidden=true;for(const[id,d]of old){if(!items.has(id))continue;write(id,d)}};
 $('#yes').onclick=async()=>{if(locked())return;$('#fresh').hidden=$('#grown').hidden=true;hush();clearTimeout(wait);if(rain){rain=null;clouds.visible=drops.visible=false}
   const old=[...items].map(([id,it])=>[id,{...it.d}]);undo.length=0;B.undo.disabled=true;for(const[id]of old)drop(id);if(old.length)did(()=>restore(old));
-  if(LS.on)lesson(LESSON.length);setEra('now');goHome();$('#hello').hidden=false;$('#start').focus();
-  for(const[id]of old){if(items.has(id))continue;write(id,null);if(mode==='share')await busy.get(id)}};
+  endTour();setEra('now');goHome();hello();};
 for(const k in SOURCES)if(k!=='common')$('#srcs').append(el('li','',SOURCES[k]));$('#srcs').append(el('li','','Object facts for plants, animals and tools are general knowledge written for this game.'));
 
 $('#kl').innerHTML=`<span class="sch">${svg('pencil')}</span>Elementary<span class="sch pre">${svg('blocks')}</span>Preschool`;
@@ -507,8 +479,9 @@ function sound(k){if(!AC||!soundOn)return;
   else if(k==='chime')[392,494,587,784].forEach((f,i)=>{tone(f,i*.13,1.1,.13);tone(f*2,i*.13,.7,.03)});
   else if(k==='win')[392,494,587,784,988,784,988,1175].forEach((f,i)=>{tone(f,i*.16,1.5,.12);tone(f/2,i*.16,1.2,.06)});
   else if(k==='rain'){swell(rainG,.09,1.5);setTimeout(()=>{if(!riding)swell(rainG,0,3)},9000)}}
-const setSound=v=>{soundOn=v;try{localStorage.setItem('kailua-sound',v?'on':'off')}catch{}wake();if(AC)bus.gain.setTargetAtTime(v?1:0,AC.currentTime,.1);$('#snd').textContent='Sound: '+(v?'on':'off')};
-$('#snd').textContent='Sound: '+(soundOn?'on':'off');$('#snd').onclick=()=>setSound(!soundOn);
+const setSound=v=>{soundOn=v;try{localStorage.setItem('kailua-sound',v?'on':'off')}catch{}wake();if(AC)bus.gain.setTargetAtTime(v?1:0,AC.currentTime,.1);sndLook();if(v)sound('pop')};
+const sndLook=()=>{const t='Sound '+(soundOn?'on':'off'),b=B.snd;b.innerHTML=svg(soundOn?'snd':'mute');b.append(el('span','',t));b.title=t;b.setAttribute('aria-label',t);$('#snd').textContent='Sound: '+(soundOn?'on':'off')};
+sndLook();$('#snd').onclick=()=>setSound(!soundOn);
 
 /* ---------- animals breathe a little ---------- */
 const LIVE=new Set(Object.keys(LOCKED));let lastA=0;
@@ -548,7 +521,7 @@ function stepRide(now){
 function endRide(all){
   const r=riding;if(!r)return;riding=null;bead.visible=false;document.body.classList.remove('ride');$('#cap').hidden=true;oc.enabled=true;cam.near=2;cam.updateProjectionMatrix();swell(rainG||{gain:{}},0,2);swell(brookG||{gain:{}},0,2);goHome();
   if(all){base(r.mud?'Our raindrop got muddy':'Our raindrop stayed clear');card.append(el('p','t',r.mud?'It picked up mud in every place that needs care. How can we help the next raindrop?':'Uka, kahawai, Kawainui and our town all took care of it. That is how kai stays clean.'));
-    const w=AREAS.find(a=>!state.done[a.id]);if(era==='now'&&w&&!LS.on){const g=el('button','go',`Help ${w.n}`);g.style.marginTop='.75rem';g.onclick=()=>visit(w.id);card.append(g)}}}
+    const w=AREAS.find(a=>!state.done[a.id]);if(era==='now'&&w){const g=el('button','go',`Help ${w.n}`);g.style.marginTop='.75rem';g.onclick=()=>visit(w.id);card.append(g)}}}
 $('#stop').onclick=()=>endRide(false);
 
 /* ---------- finish for us: fills in whatever is still missing ---------- */
@@ -563,31 +536,56 @@ async function assist(){
       if(!got)break;save(newId(),{k,e:Math.round(got[0]),n:Math.round(got[1]),r:Math.random()*6.2,s:1,t:Date.now()});judge();sound('pop');await new Promise(f=>setTimeout(f,calm?5:170))}}
   mute=0;busyA=0;judge();if(state.all)finale()}
 
-/* ---------- the 30-minute lesson ---------- */
-const LS={on:false,i:0};
-function lesson(i){
-  const L=LESSON[i],box=$('#lesson');if(!L){LS.on=false;box.hidden=true;$('#dock').classList.remove('talk');$('#dock').classList.toggle('slim',big);closeCard();refit();return}
-  const fresh=!LS.on||LS.i!==i;LS.on=true;LS.i=i;$('#hello').hidden=true;$('#grown').hidden=true;if(riding)endRide(false);hush();
-  if(fresh&&era!==L.scene)setEra(L.scene);$('#dock').classList.remove('slim');$('#dock').classList.toggle('talk',!!L.talk||(big&&!LS.all));box.hidden=false;box.textContent='';
-  const b=(t,f,c)=>{const x=el('button',c||'go alt',t);x.onclick=f;return x},m=el('div','lx');m.append(el('small','',`${i+1} of ${LESSON.length} · ${L.t} · minutes ${L.min}`),el('strong','',L.ask),el('span','tip',L.tip));
-  const go=el('div','lgo');if(L.go2)go.append(b(L.go2,()=>act(L.act2)));if(L.go)go.append(b(L.go,()=>act(L.act),'go'));
-  if(!L.talk&&big)go.prepend(b(LS.all?'Hide pieces':'All pieces',()=>{LS.all=!LS.all;lesson(i)}));
-  const back=b('‹',()=>lesson(i-1),'lnav'),next=b(i===LESSON.length-1?'Done':'Next ›',()=>lesson(i+1),'lnav wide');back.setAttribute('aria-label','Back');back.disabled=!i;box.append(back,m,go,next);
-  if(fresh){closeCard();goHome()}refit()}
-function act(a){
-  if(a==='ride')startRide();else if(a==='rain')startRain();else if(a==='finish')assist();
-  else if(a==='next'){const n=AREAS.find(x=>!state.done[x.id]);n?visit(n.id):finale()}
-  else if(a==='promise'){closeCard();promise=1;arm('label');}
-  else if(a==='roles'){closeCard();base('Six kuleana','one for each of us');const w=el('div','need roles');for(const r of ROLES){const d=el('div','nr');if(r.pic){const i=el('img');i.src=pics[r.pic];i.alt='';d.append(i)}else{const x=el('span','im');x.innerHTML=svg('rain');d.append(x)}const t=el('span','tx');t.append(el('b','',r.n+' '),el('span','',r.t));d.append(t);w.append(d)}card.append(w)}}
-addEventListener('keydown',e=>{ // a slide clicker or keyboard moves the lesson
-  if(/INPUT/.test((e.target||{}).tagName))return;if(riding&&(e.key==='Escape'||e.key===' ')){e.preventDefault();endRide(false);return}
-  if(!LS.on)return;if(e.key==='PageDown'){e.preventDefault();lesson(Math.min(LESSON.length-1,LS.i+1))}else if(e.key==='PageUp'){e.preventDefault();lesson(Math.max(0,LS.i-1))}});
-$('#less').onclick=()=>{wake();lesson(0)};$('#fin').onclick=()=>{$('#grown').hidden=true;assist()};
+$('#fin').onclick=()=>{$('#grown').hidden=true;endTour();assist()};
+addEventListener('keydown',e=>{if(/INPUT/.test((e.target||{}).tagName))return;
+  if(riding&&(e.key==='Escape'||e.key===' ')){e.preventDefault();endRide(false)}else if(TR&&e.key==='Escape'&&!document.querySelector('.veil:not([hidden])'))leaveTour()});
+
+/* ---------- how to play: a short tour where you do each thing for real ---------- */
+let TR=null;const tourBox=$('#tour'),spotBox=$('#spot'),SEEN='kailua-toured';
+const toured=()=>{try{return localStorage.getItem(SEEN)==='1'}catch{return false}};
+function hello(){const old=toured(),a=$('#how'),b=$('#start');a.textContent=old?'How to play':'Show me how to play';b.textContent=old?'Let’s help':'Skip, I know how';
+  a.classList.toggle('alt',old);b.classList.toggle('alt',!old);(old?b.after(a):a.after(b));$('#hello').hidden=false;(old?b:a).focus({preventScroll:true})}
+const nextNeed=()=>{for(const a of AREAS)if(!state.done[a.id]){const i=a.needs.findIndex((n,k)=>n.k&&state.have[a.id][k].h<state.have[a.id][k].c&&!lockedKind(n.k[0]));if(i>=0)return{a:a.id,i}}return null};
+let turned=false,turnFrom=null;oc.addEventListener('start',()=>{turned=true;turnFrom=cam.position.clone()});
+function startTour(){
+  $('#hello').hidden=$('#grown').hidden=true;if(riding)endRide(false);if(rain){rain=null;clouds.visible=drops.visible=false}wake();hush();arm(null);closeCard();if(era!=='now')setEra('now');
+  const t=nextNeed(),site=Object.keys(SITES).find(s=>left(s)),touch=matchMedia('(pointer:coarse)').matches,A=t&&AREAS[AI[t.a]],S=[];
+  S.push({t:'Look around',m:touch?'Slide one finger to turn the land. Pinch to zoom in.':'Drag the land to turn it. Scroll to zoom in.',go(){goHome();turned=false},ok:()=>turned&&turnFrom&&cam.position.distanceTo(turnFrom)>2.5&&!fly.on});
+  if(t){
+    S.push({t:'Find out what a place needs',m:`These five places need your help. Tap ${A.n}.`,go(){closeCard()},at:()=>pb[t.a],ok:()=>showing===t.a});
+    S.push({t:'Pick a job',m:`This card shows what ${A.n} needs. Tap the box with the yellow ring.`,go(){if(showing!==t.a)visit(t.a)},at:()=>showing===t.a?card.querySelectorAll('.nr')[t.i]:null,ok:()=>quest&&quest.id===t.a});
+    S.push({t:'Put it on the land',m:()=>`Tap ${A.n} on the map to put it there. You can also drag pieces up from the tray.`,go(){if(!quest||quest.id!==t.a)startQuest(t.a,t.i);TR.n=items.size;const q=quest;showMe(armed,q&&q.id)},lost:()=>!quest&&items.size<=TR.n,ok:()=>items.size>TR.n&&[...items.values()].some(x=>x.ar&&x.ar.includes(t.a)&&state.note.get(x.id)&&state.note.get(x.id)[0]),wait:2600,yes:'You did it! The land is healing.'})}
+  if(site)S.push({t:'Clear the way',m:`Some things have to go. ${SITES[site].do}`,go(){goSite(site);TR.n=left(site)},lost:()=>work!==site&&left(site)===TR.n,ok:()=>left(site)<TR.n,wait:1500,yes:'Nice work!'});
+  S.push({t:'Make it rain',m:'Tap the blue button. Rain shows how the land is doing.',go(){hush();closeCard();goHome()},at:()=>B.rain,ok:()=>!!rain,wait:6500,yes:'Watch where the water goes. Is it clear or muddy?'});
+  S.push({t:'You are ready!',m:'When all five places are healthy, the water runs clear.',keys:[['undo','Undo','takes back a move'],['home','See it all','shows the whole map'],['help','How to play','shows this again']],go(){},at:()=>$('#side'),last:1});
+  TR={S,i:-1,n:0,won:0,miss:0};tourStep(0)}
+function tourStep(i){const s=TR.S[i];if(!s){leaveTour();return}TR.i=i;TR.won=0;TR.miss=0;
+  tourBox.textContent='';const top=el('div','tt'),x=el('button','mini x2 sk',s.last?'Close':'Skip');x.onclick=leaveTour;if(!s.last)x.setAttribute('aria-label','Skip the tutorial');
+  top.append(el('small','',`How to play · ${i+1} of ${TR.S.length}`));if(!s.last)top.append(x);
+  tourBox.append(top,el('strong','',s.t),el('p','',typeof s.m==='function'?s.m():s.m));
+  if(s.keys){const u=el('ul');for(const[k,n,d]of s.keys){const l=el('li');l.innerHTML=svg(k);const w=el('span');w.append(el('b','',n),' '+d);l.append(w);u.append(l)}tourBox.append(u)}
+  const row=el('div','tr'),dots=el('span','dots');TR.S.forEach((_,k)=>dots.append(el('i',k<=i?'on':'')));dots.setAttribute('aria-hidden','true');row.append(dots);
+  if(i){const b=el('button','mini x2 bk','Back');b.onclick=()=>tourStep(i-1);row.append(b)}
+  const n=el('button','mini',s.last?'Start':'Next');n.onclick=()=>tourStep(i+1);row.append(n);tourBox.append(row);tourBox.hidden=false;tourTick(performance.now(),true);s.go();tourTick(performance.now(),true);dirty=true}
+function endTour(){if(!TR)return;TR=null;tourBox.hidden=spotBox.hidden=true;dirty=true}
+function leaveTour(){endTour();try{localStorage.setItem(SEEN,'1')}catch{}hush();arm(null);const a=AREAS.find(a=>!state.done[a.id]);if(a)visit(a.id);else closeCard()}
+function tourTick(now,force){
+  if(!TR)return;const s=TR.S[TR.i],away=!!(drag&&drag.on)||!!riding;tourBox.style.visibility=away?'hidden':'';
+  if(TR.won){if(now>TR.won){tourStep(TR.i+1);return}}
+  else if(!force&&!s.last&&s.ok()){sound('chime');TR.won=now+(s.wait||700);const p=tourBox.querySelector('p');p.textContent=s.yes||'Yes, like that!';tourBox.classList.add('won')}
+  if(!TR.won)tourBox.classList.remove('won');
+  // closed the thing we were talking about? open it again
+  const lost=!TR.won&&!away&&!force&&(s.lost?s.lost():s.at&&!s.at());if(lost){TR.miss=TR.miss||now;if(now-TR.miss>900){TR.miss=0;s.go()}}else TR.miss=0;
+  if(!force&&now-(TR.lay||0)<90)return;TR.lay=now;
+  const R_=q=>$(q).getBoundingClientRect(),L=Math.max(...['#ttl','#top .seg','#path'].map(q=>R_(q).right)),side=R_('#side'),rem=RS()*16,gap=side.left-L,wide=gap>17*rem&&innerWidth>640,w=wide?Math.min(30*rem,gap-1.4*rem):Math.min(30*rem,side.left-1.4*rem);
+  tourBox.style.width=w+'px';tourBox.style.left=(wide?L+(gap-w)/2:.75*rem)+'px';tourBox.style.top=(wide?.625*rem:R_('#path').bottom+.5*rem)+'px';
+  const e=!TR.won&&!away&&s.at&&s.at(),b=e&&e.getBoundingClientRect();spotBox.hidden=!b||!b.width;
+  if(b){const m=6;Object.assign(spotBox.style,{left:b.left-m+'px',top:b.top-m+'px',width:b.width+2*m+'px',height:b.height+2*m+'px'})}}
 
 /* ---------- big screen: TV or projector ---------- */
-function bigScreen(v){big=v;document.body.classList.toggle('big',v);$('#dock').classList.toggle('slim',v&&!LS.on);$('#bigb').textContent=v?'Leave big screen':'Big screen';const d=document,E=d.documentElement;
+function bigScreen(v){big=v;document.body.classList.toggle('big',v);$('#dock').classList.toggle('slim',v);$('#bigb').textContent=v?'Leave big screen':'Big screen';const d=document,E=d.documentElement;
   try{if(v&&!d.fullscreenElement&&!d.webkitFullscreenElement){const f=E.requestFullscreen||E.webkitRequestFullscreen;const p=f&&f.call(E);p&&p.catch&&p.catch(()=>{})}else if(!v&&(d.fullscreenElement||d.webkitFullscreenElement)){const p=(d.exitFullscreen||d.webkitExitFullscreen).call(d);p&&p.catch&&p.catch(()=>{})}}catch{}
-  moved=false;size();if(LS.on)lesson(LS.i)}
+  moved=false;size()}
 $('#bigb').onclick=()=>{$('#grown').hidden=true;bigScreen(!big)};
 
 /* ---------- which way is mauka? ---------- */
@@ -600,7 +598,7 @@ const sign=(t,sub,w=1)=>{const k=document.createElement('canvas');k.width=1024;k
   const x=new THREE.CanvasTexture(k);x.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*k.height/1024),new THREE.MeshBasicMaterial({map:x,transparent:true,side:THREE.DoubleSide}));m.userData.free=()=>{x.dispose();m.geometry.dispose();m.material.dispose()};return m};
 async function enterVR(){
   const ses=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});
-  wake();hush();closeCard();$('#grown').hidden=true;$('#hello').hidden=true;if(riding)endRide(false);cam.clearViewOffset();const keep={p:cam.position.clone(),q:cam.quaternion.clone()};
+  wake();endTour();hush();closeCard();$('#grown').hidden=true;$('#hello').hidden=true;if(riding)endRide(false);cam.clearViewOffset();const keep={p:cam.position.clone(),q:cam.quaternion.clone()};
   if(!rig){rig=new THREE.Group();sc.add(rig)}rig.add(cam);cam.near=.05;cam.far=2000;cam.updateProjectionMatrix();sc.background=new THREE.Color('#a9d6e0');inVR=true;R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(ses);
   vr={ses,yaw:2.46,scale:62,at:new THREE.Vector3(3,0,3),stand:null,pads:[],shelf:[],sig:'',mv:0};
   for(const i of[0,1]){const h=R.xr.getController(i);rig.add(h);const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,-1)]),new THREE.LineBasicMaterial({color:'#ffd23c'}));h.add(line);const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,12,8),new THREE.MeshBasicMaterial({color:'#ffd23c'}));rig.add(dot);
@@ -630,7 +628,7 @@ if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported
 $('#vrb').onclick=()=>enterVR().catch(()=>{$('#vrn').textContent='VR could not start in this browser.'});
 
 /* ---------- go ---------- */
-judge();tray();setEra('now');if(mode==='wait')stat('Opening the class map…');$('#load').hidden=true;new ResizeObserver(refit).observe($('#dock'));size();goHome();
+judge();tray();setEra('now');state.first=false;homeStat();$('#load').hidden=true;new ResizeObserver(refit).observe($('#dock'));size();goHome();
 const frame=now=>{
   if(inVR){vrFrame();R.render(sc,cam);return}
   if(glow&&now>glowT){glow=null;repaint()}
@@ -640,10 +638,10 @@ const frame=now=>{
   const t=oc.target;t.x=Math.max(-52,Math.min(52,t.x));t.z=Math.max(-56,Math.min(56,t.z));if(!riding)oc.update();
   for(let i=pops.length;i--;){const p=pops[i],u=(now-p.t)/420;if(u>=1){p.m.scale.setScalar(p.s);pops.splice(i,1);R.shadowMap.needsUpdate=true}else p.m.scale.setScalar(p.s*(1+Math.sin(u*Math.PI*2.5)*.35*(1-u))*Math.min(1,u*3+.2));dirty=true}
   if(fly.on){const u=Math.min(1,(now-fly.t)/1300),v=u*u*(3-2*u);oc.target.lerpVectors(fly.a,fly.b,v);cam.position.lerpVectors(fly.p,fly.q,v);if(u>=1)fly.on=0;dirty=true}
-  stepEase(now);if(rain)stepRain(now);
+  stepEase(now);if(rain)stepRain(now);tourTick(now);
   if(dirty){dirty=false;R.render(sc,cam);if(!riding){layTags();compass()}}
 };
-R.setAnimationLoop(frame);
-window.game={clearOne,goSite,siteCard,junk,left,lesson,startRide,stepRide,get riding(){return riding},set riding(v){riding=v},assist,bigScreen,showMe,startQuest,goHome,vo,sound,get armed(){return armed},enterVR,get inVR(){return inVR},judge,state,seen,visit,areasAt,healed,finale,R,sc,cam,oc,frame,items,putNew,e2w,zoneAt,startRain,setEra,spot,hAt,get rain(){return rain},set rain(v){rain=v},redraw,openItem};
+hello();R.setAnimationLoop(frame);
+window.game={clearOne,goSite,siteCard,junk,left,startRide,stepRide,get riding(){return riding},set riding(v){riding=v},assist,bigScreen,showMe,startQuest,goHome,vo,sound,get armed(){return armed},enterVR,get inVR(){return inVR},judge,state,seen,visit,areasAt,healed,finale,R,sc,cam,oc,frame,items,putNew,e2w,zoneAt,startRain,setEra,startTour,get tour(){return TR&&TR.i},spot,hAt,get rain(){return rain},set rain(v){rain=v},redraw,openItem};
 })().catch(e=>{console.error(e);$('#load').hidden=true;$('#stat').textContent='The 3D map could not open in this browser.'});
 }

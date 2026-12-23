@@ -8,7 +8,7 @@ Status: draft. The words have not yet been reviewed by a kumu or by the Kailua c
 
 ## Running it
 
-Plain files, nothing to build. Serve this folder over https. To try it locally, run `python3 -m http.server` here and open `http://localhost:8000`. Each device saves its own map in its browser.
+Plain files, nothing to build. Serve this folder over https. To try it locally, run `python3 -m http.server` here and open `http://localhost:8000`. Nothing is saved: every visit or refresh starts a new game. The browser only remembers the sound setting and whether the tutorial has been seen.
 
 ## Other people's work included here
 

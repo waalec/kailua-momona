@@ -160,26 +160,6 @@ const RIDE=[
   {u:.68,area:'town',well:'Past our town. Rain gardens and trees are drinking too.',sick:'Past our town. Rain rushes off the roofs and roads and joins us.'},
   {u:.88,area:'kai',well:'Kai! We reach the bay clean and clear.',sick:'Kai! We bring the mud with us into the bay.'}
 ];
-// Six children, six kuleana. The teacher is the konohiki.
-const ROLES=[
-  {n:'Ua',e:'the rain',pic:null,t:'Make it rain. Tell us where the water goes.'},
-  {n:'Uka',e:'the forest',pic:'ohia',t:'Bring back the forest.'},
-  {n:'Kahawai',e:'the streams',pic:'kalo',t:'Slow the water with loʻi.'},
-  {n:'Kawainui',e:'the fishpond',pic:'loko',t:'Clear the weeds. Care for the fishpond.'},
-  {n:'Our town',e:'where we live',pic:'garden',t:'Help our town drink the rain.'},
-  {n:'Kai',e:'the bay',pic:'koral',t:'Watch the bay. You finish last!'}
-];
-// The 30-minute lesson, step by step. talk: hide the pieces so everyone looks up.
-const LESSON=[
-  {min:'0 to 3',t:'Aloha, Kailua',ask:'Where does a raindrop go after it lands on your school?',tip:'Take every answer. Do not correct yet. You will ask again at the end.',scene:'now',talk:1},
-  {min:'3 to 7',t:'Long ago',ask:'What did people get from uka? From kula? From kai?',tip:'Move with it. Uka: arms high. Kula: arms wide. Kai: make waves.',scene:'ago',talk:1,go:'Ride a raindrop',act:'ride'},
-  {min:'7 to 10',t:'Today',ask:'What is different? What will the rain do now?',tip:'Hear a guess from each child first. Then press the button.',scene:'now',talk:1,go:'Make it rain',act:'rain'},
-  {min:'10 to 12',t:'Our kuleana',ask:'Who will care for each place?',tip:'Give each child one place. You are the konohiki, who helps everyone share the water and the work.',scene:'now',talk:1,go:'See the six jobs',act:'roles'},
-  {min:'12 to 23',t:'Mālama Kailua',ask:'What do we clear? What do we plant? Who will care for it?',tip:'About 2 minutes a place, uka first. Clear, plant, care. Ua makes it rain after each one.',scene:'now',go:'Next place',act:'next'},
-  {min:'23 to 26',t:'Ride again',ask:'What changed for our raindrop? Why?',tip:'Not finished? Press Finish for us, then ride.',scene:'now',talk:1,go:'Ride a raindrop',act:'ride',go2:'Finish for us',act2:'finish'},
-  {min:'26 to 30',t:'Our promise',ask:'What can we do at school to help the rain soak in?',tip:'Write one promise together and put it on the map. Then ask the raindrop question again.',scene:'now',talk:1,go:'Write our promise',act:'promise'}
-];
-
 // Real clearing work in Kailua. Tap each piece to clear it. at: where the pieces sit (approximate). m: the piece, after: what is left when it is cleared.
 const SITES={
   auwai:{area:'kahawai',n:'Blocked ʻauwai',e:'a water ditch',m:'rubble',after:'s3',at:[[628330,2363640],[628440,2363700],[628520,2363800],[628560,2363930]],do:'Tap each blockage to clear it.',
