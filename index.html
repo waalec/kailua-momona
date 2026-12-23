@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Kailua Momona</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="A 3D learning game for children aged 6 to 8 about regenerating the Kailua ahupuaʻa on Oʻahu. The land starts tired and the bay muddy. Kids drag forest plants, kalo patches, fishponds, rain gardens and caretakers into the right places until the water runs clear and animals return. Also known as an ahupuaʻa map, sandbox or land-building game.">
+<meta name="description" content="A 3D learning game for children aged 6 to 8 about regenerating the Kailua ahupuaʻa on Oʻahu. The land starts tired and the bay muddy. Kids drag forest plants, kalo patches, fishponds, rain gardens and caretakers into the places where they help the land heal most, until the water runs clear and animals return. Also known as an ahupuaʻa map, sandbox or land-building game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@font-face{font-family:Lexend;src:url(fonts/Lexend.ttf);font-weight:100 900}</style>
 <style>
@@ -129,6 +129,8 @@ body.isl #zoom{bottom:calc(var(--dock) + .8rem)}body.ride #zoom,body:has(#hello:
 @media(max-width:640px){#zoom{bottom:calc(var(--dock) + 5.5rem)}#zoom:has(~ #say:not([hidden])),#zoom:has(~ #card:not([hidden])){visibility:hidden}}
 @media(max-height:640px){#zoom{bottom:calc(var(--dock) + .75rem)}}
 #north{display:none;position:fixed;right:.9rem;top:.75rem;width:3.6rem;height:4.4rem;border-radius:1.2rem;background:var(--card);box-shadow:var(--shadow);place-items:center;align-content:center;font-size:1.05rem;line-height:1;z-index:1}#north .nx{width:2.2rem;height:2.2rem;color:#c2412d}#north b{font-weight:800}
+#ahu .box{width:min(36rem,100%)}#ahu .box h3{margin-top:.9rem;font-size:1.15rem;color:var(--leaf)}#ahu .box h3+p{margin-top:.15rem}#hello .gw{font:inherit;font-weight:800;color:var(--leaf)}
+.nest{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.4rem}.nest span{background:var(--soft);border-radius:.9rem;padding:.4rem .8rem;font-weight:700;line-height:1.2}.nest small{display:block;font-size:.85rem;font-weight:500}.nest .me{background:var(--sun);color:var(--sunink)}.nest i{font-style:normal;font-weight:800}
 #full{display:none;position:fixed;right:5.1rem;top:.75rem;width:3.6rem;height:4.4rem;border-radius:1.2rem;background:var(--card);box-shadow:var(--shadow);place-items:center;z-index:7}#full svg{width:1.9rem;height:1.9rem}.pill[hidden],#full[hidden]{display:none!important}
 body.isl #north,body.isl #full{display:grid}body.isl:has(.veil:not(#hello):not([hidden])) #full{z-index:1}
 body.isl #isle{display:block}body.isl #dock,body.isl #path,body.isl #side,body.isl #key,body.isl #say,body.isl #top .seg{display:none}
@@ -138,7 +140,7 @@ body:has(#hello:not([hidden])) #isle,body:has(#hello:not([hidden])) #top{visibil
 </style>
 <div id="zoom" role="group" aria-label="Zoom"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button></div>
 <button id="full"></button><div id="north"><svg class="nx" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6.500 19L12 17z" fill="currentColor"/><path d="M12 2L5.500 21 12 17z" fill="currentColor" opacity=".45"/></svg><b>N</b></div>
-<div id="isle"><h2>Kailua is one part of Oʻahu</h2><p>Wind, water, fish and birds cross every line on this map. When we care for Kailua, our neighbors feel it too.</p><div class="row"><span id="ties" role="group" aria-label="How Kailua is connected"></span><button id="back">Back to Kailua</button></div></div>
+<div id="isle"><h2>Kailua is one part of Oʻahu</h2><p>Wind, water, fish and birds cross every line on this map. When we care for Kailua, our neighbors feel it too.</p><div class="row"><span id="ties" role="group" aria-label="How Kailua is connected"></span><button type="button" data-ahu>What is an ahupuaʻa?</button><button id="back">Back to Kailua</button></div></div>
 <div id="dock"><div id="tabs" role="tablist" aria-label="Things to place"></div><div id="tray"></div></div>
 
 <style>
@@ -192,14 +194,23 @@ body:has(#hello:not([hidden])) #isle,body:has(#hello:not([hidden])) #top{visibil
 <section id="card" hidden aria-live="polite"></section>
 
 <div id="hello" class="veil"><div class="box"><h2>Aloha! Kailua needs you</h2>
-<p>Kailua is an ahupuaʻa on the island of Oʻahu. It runs from the mountains to the sea, and water connects it all.</p>
-<p>But the land is tired and the bay is muddy. Put plants, water and people back where they belong.</p>
+<p>Kailua is an <button type="button" class="gw" data-ahu>ahupuaʻa</button> on Oʻahu. That means the land, the streams, the sea and the people who care for them, all as one. It runs from the mountains to the reef, and what happens in one part reaches the rest.</p>
+<p>Now the land is tired and the bay is muddy. Choose the best places for plants, water and people, so each one helps the land heal and grow more life.</p>
 <p>When all five places are healthy, Kailua will be ʻāina momona: land full of life!</p>
 <div class="row"><button class="go" id="how">Show me how to play</button><button class="go alt" id="start">Skip, I know how</button><button class="go alt" id="vrh" hidden>Open in VR (ages 10 and up)</button></div></div></div>
 
 <form id="name" class="veil" hidden><div class="box"><h2 id="nameh">Name this place</h2><input id="txt" maxlength="40" autocomplete="off" autocapitalize="sentences" placeholder="My favorite beach" aria-labelledby="nameh"><p class="fine">Use a place name, not your own name.</p><div class="row"><button class="go">Add label</button><button type="button" class="go alt" id="nox">Not now</button></div></div></form>
 
 <div id="fresh" class="veil" style="z-index:7" role="dialog" aria-modal="true" aria-labelledby="freshh" hidden><div class="box"><h2 id="freshh">Start a new game?</h2><p>This clears everything on the map. Kailua will need help again.</p><p class="fine">Changed your mind? Press Undo before you leave the page.</p><div class="row"><button class="go" id="yes">Yes, new game</button><button class="go alt" id="no">Keep playing</button></div></div></div>
+
+<div id="ahu" class="veil" style="z-index:8" role="dialog" aria-modal="true" aria-labelledby="ahuh" hidden><div class="box"><button class="x" id="ahux" aria-label="Close">✕</button><h2 id="ahuh">What is an ahupuaʻa?</h2>
+<p><b>A section of land and sea, and the community that lives with it.</b> Many run from uka, the uplands, down to kai, the sea.</p>
+<h3>It holds what people need</h3><p>Trees and birds from uka. Kalo and other food from the farms below. Fish from the ponds and the reef. Fresh water ties them together.</p>
+<h3>Everyone has a kuleana</h3><p>Long ago, a chief led each ahupuaʻa. A konohiki looked after the land and water and helped people share. Families farmed, fished and cared for their place.</p>
+<h3>Where the name comes from</h3><p>Ahu is a pile of stones. Puaʻa is a pig. Some edges were marked with stones and a carved pig on top. A ridge or a big rock could be the edge too.</p>
+<h3>How the pieces fit</h3><div class="nest"><span>ʻIli<small>a smaller piece</small></span><i>›</i><span class="me">Ahupuaʻa<small>Kailua</small></span><i>›</i><span>Moku<small>Koʻolaupoko</small></span><i>›</i><span>Mokupuni<small>Oʻahu</small></span></div>
+<p>People still live by these names today. Do you know which ahupuaʻa you live in?</p>
+<p class="fine" id="ahus"></p><div class="row"><button class="go" id="ahub">Got it</button></div></div></div>
 
 <div id="grown" class="veil" hidden><div class="box"><button class="x" id="gx" aria-label="Close">✕</button><h2>For the teacher</h2>
 <div class="tools"><button class="go alt" id="bigb">Big screen</button><button class="go alt" id="snd">Sound: on</button><button class="go alt" id="fin">Finish for us</button><button class="go alt" id="vrb" hidden>Open in VR</button></div>
@@ -220,5 +231,5 @@ body:has(#hello:not([hidden])) #isle,body:has(#hello:not([hidden])) #top{visibil
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script src="content.js?v=7"></script><script src="models.js?v=7"></script><script src="game.js?v=7"></script>
+<script src="content.js?v=8"></script><script src="models.js?v=8"></script><script src="game.js?v=8"></script>
 </body></html>

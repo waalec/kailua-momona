@@ -12,6 +12,7 @@ const SOURCES={
   water:'D. Esibill, ʻIke One o Kaʻelepulu, UH Mānoa capstone, on how Kailua’s water used to flow',
   origin:'Hawaiʻi DLNR and National Park Service plant lists (native plants and canoe plants)',
   clear:'DLNR and Hui o Koʻolaupoko (Aug 2026), State Water Commission filings (2025), City Environmental Services (2025 and 2026), Honolulu Star-Advertiser (Sept 2026)',
+  ahu:'Kamehameha Schools, “Ahupuaʻa Systems” and Kumukahi; National Park Service, “The Ahupuaʻa”; Library of Congress, “From Mauka to Makai” (2024)',
   isle:'State of Hawaiʻi GIS, moku and ahupuaʻa boundaries',
   rainlink:'Honolulu Board of Water Supply, “The Water Cycle”',
   oopulink:'Hawaiʻi DLNR Division of Aquatic Resources, on the life cycle of ʻoʻopu',
@@ -20,7 +21,7 @@ const SOURCES={
 };
 // Short English meanings. These words can be tapped wherever they appear in a card.
 const GLOSS={
-  'ahupuaʻa':'land from the mountains to the sea','ʻāina momona':'land full of life','kuleana':'responsibility','mālama':'to care for',
+  'ahupuaʻa':'a section of land, often from the mountains to the sea, and the people who care for it','ʻāina momona':'land full of life','kuleana':'responsibility','mālama':'to care for',
   'uka':'the uplands','kula':'plains and fields','kai':'the sea','kahawai':'stream','muliwai':'where stream meets sea','kahakai':'the beach',
   'ʻauwai':'a ditch that carries water to the loʻi','konohiki':'the person who helps everyone share','kapu':'off limits, so it can rest','mauka':'toward the mountains','makai':'toward the sea','wai':'fresh water','ua':'rain',
   'heiau':'a sacred place','moʻo':'a water guardian','loʻi':'wet taro patch','kalo':'taro','loko iʻa':'fishpond','lehua':'the ʻōhiʻa flower',

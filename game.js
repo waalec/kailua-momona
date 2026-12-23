@@ -420,7 +420,7 @@ function drawSay(title,msg,kind,opt={}){
   const x=el('button','mini x2','✕');x.setAttribute('aria-label','Close');x.onclick=()=>{hush();arm(null)};sayBox.append(x);sayBox.hidden=false}
 function startQuest(id,i){ // tap a job on a place's card, then tap the land until it is done
   const n=AREAS[AI[id]].needs[i],k=n.k[0];if(locked())return;if(era==='ago'&&KINDS[k].tab==='now')setEra('now');tab=KINDS[k].tab;tray();closeCard();quest={id,i};arm(k,1);if(big)$('#dock').classList.add('slim');
-  const h=state.have[id][i];drawSay(n.t,'Tap the land where it belongs.','',{pic:k,count:`${h.h}/${h.c}`,n})}
+  const h=state.have[id][i];drawSay(n.t,'Tap the land where it can help the most.','',{pic:k,count:`${h.h}/${h.c}`,n})}
 function say(id){const it=items.get(id);if(!it)return;const k=it.d.k,K_=KINDS[k];if(!K_)return;const z=zoneAt(it.pos.x,it.pos.z),fits=z&&(K_.z.some(a=>z.set.includes(a))||k==='kalo'&&it.ar&&it.ar.includes('kahawai')),nt=state.note.get(id);
   const q=quest,n=q&&AREAS[AI[q.id]].needs[q.i],h=q&&state.have[q.id][q.i],good=nt&&nt[0],bad=!fits?K_.h:nt&&!nt[0]?nt[1]:q&&!good?(it.ar&&it.ar.includes(q.id)?'':`That is outside ${AREAS[AI[q.id]].n}. Try closer.`):'';
   drawSay(K_.n,bad||(good?(q?nt[1].replace(/ \d+ of \d+\./,''):nt[1])+' '+K_.t:K_.t),bad?'bad':good?'good':'',{pic:k,count:q?`${h.h}/${h.c}`:'',show:bad?[k,q&&q.id]:null,n:q&&h.h<h.c?n:null});if(bad)sound('soft');
@@ -526,6 +526,7 @@ const begin=()=>{$('#hello').hidden=true;try{localStorage.setItem(SEEN,'1')}catc
 $('#how').onclick=()=>startTour();
 $('#start').onclick=()=>{begin();hideIsle(true);if(!state.all)visit((AREAS.find(a=>!state.done[a.id])||AREAS[0]).id)};
 $('#gx').onclick=()=>$('#grown').hidden=true;
+{let from=null;const shut=()=>{$('#ahu').hidden=true;from&&from.focus({preventScroll:true})};$('#ahus').textContent='From: '+SOURCES.ahu;document.querySelectorAll('[data-ahu]').forEach(b=>b.onclick=()=>{from=b;$('#ahu').hidden=false;$('#ahu').scrollTop=0;$('#ahux').focus({preventScroll:true})});$('#ahux').onclick=$('#ahub').onclick=shut;$('#ahu').addEventListener('click',e=>{if(e.target===$('#ahu'))shut()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ahu').hidden){e.stopImmediatePropagation();shut()}},true)}
 // new game: clear the land, then go back to the welcome screen. Undo brings the last game back.
 const askFresh=()=>{if(locked())return;if(busyA){stat('Still placing things. Try again in a moment.');return}$('#fresh').hidden=false;$('#yes').focus()};
 $('#clear').onclick=()=>askFresh();
