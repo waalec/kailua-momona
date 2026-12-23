@@ -150,11 +150,11 @@ const ties={};let tie=null;for(const l of LINKS){const o=new THREE.Group(),m=new
 const stepTie=now=>{if(!tie)return;for(const q of ties[tie].runs)q.b.forEach((b,i)=>b.position.copy(q.v.getPoint(calm?(i+.7)/3.6:((now/5200+i/3)%1))));if(!calm)dirty=true};
 const isleC=()=>{const[x,z]=e2w(608500,2374500);return new THREE.Vector3(x,0,z)};
 const free=()=>{const b=$('#hello').hidden?null:$('#hello .box').getBoundingClientRect(),l=innerWidth>innerHeight&&innerWidth>800;return b?l?{l:b.right,t:0,r:innerWidth,b:innerHeight}:{l:0,t:0,r:innerWidth,b:b.top}:{l:0,t:innerWidth<641?90:20,r:tie&&innerWidth>640&&!$('#card').hidden?$('#card').getBoundingClientRect().left:innerWidth,b:tie&&innerWidth<641&&!$('#card').hidden?$('#card').getBoundingClientRect().top:dockTop()}};
-const NEAR={rain:[629000,2370000,290],oopu:[630300,2368200,190],aeo:[627000,2368000,130],wai:[631200,2362600,110]};let isleT=isleC();
+const NEAR={rain:[629000,2370000,290],oopu:[630300,2368200,190],aeo:[627000,2368000,130],wai:[631200,2362600,110]};let isleT=isleC(),isleR=1000;
 function isleCam(smooth){oc.maxDistance=2600;const p=cam.position.clone(),a=oc.target.clone(),v=NEAR[tie],[wx,wy]=v?[v[2],v[2]*.75]:[740,520],f=free(),d=Math.max(wx/(f.r-f.l),wy/Math.max(120,f.b-f.t))*innerHeight/(2*Math.tan(Math.PI/12))*1.02;
-  isleT=isleC();if(v){const[x,z]=e2w(v[0],v[1]);isleT.set(x,0,z)}fly.on=0;oc.target.copy(isleT);cam.position.set(0,.84,.54).normalize().multiplyScalar(d).add(isleT);oc.update();
+  isleR=d;isleT=isleC();if(v){const[x,z]=e2w(v[0],v[1]);isleT.set(x,0,z)}fly.on=0;oc.target.copy(isleT);cam.position.set(0,.84,.54).normalize().multiplyScalar(d).add(isleT);oc.update();
   if(smooth&&!calm){Object.assign(fly,{on:1,d:1400,t:performance.now(),a,b:isleT.clone(),p,q:cam.position.clone()});cam.position.copy(p);oc.target.copy(a)}else offset(true);moved=false;dirty=true}
-function showIsle(){if(inVR||!isleD)return;if(riding)endRide(false);endTour();hush();arm(null);closeCard();isleOn=true;isleArt.visible=true;document.body.classList.add('isl');setTie(null);refit();isleCam()}
+function showIsle(smooth){if(inVR||!isleD)return;if(riding)endRide(false);endTour();hush();arm(null);closeCard();isleOn=true;isleArt.visible=true;document.body.classList.add('isl');tie=null;for(const k in ties)ties[k].visible=false;document.querySelectorAll('#ties button').forEach(b=>b.setAttribute('aria-pressed',false));refit();isleCam(smooth===true)}
 function hideIsle(go){if(!isleOn)return;isleOn=false;tie=null;isleArt.visible=false;document.body.classList.remove('isl');closeCard();refit();if(go)goHome(true)}
 function setTie(id){tie=id;for(const k in ties)ties[k].visible=k===id;document.querySelectorAll('#ties button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===id));if(!id){closeCard();if(isleOn)isleCam(true);return}
   const l=LINKS.find(l=>l.id===id);closeCard();base(l.n);card.append(el('p','t',l.t),el('p','real',l.ask),el('p','s','From: '+SOURCES[l.s]));isleCam(true)}
@@ -184,8 +184,30 @@ const size=()=>{if(inVR)return;scaleUI();fits();R.setPixelRatio(Math.min(1.75,de
 const fits=()=>{const t=$('#tray');t.classList.toggle('fits',t.scrollWidth<=t.clientWidth+4)};
 const refit=()=>{if(inVR)return;scaleUI();fits();if(!moved&&!riding)goHome();dirty=true};
 addEventListener('resize',size);
-const spin=(dt,dp,f)=>{moved=true;const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(oc.target));s.theta+=dt;s.phi=Math.min(1.42,Math.max(.05,s.phi+dp));s.radius=Math.min(oc.maxDistance,Math.max(14,s.radius*f));cam.position.setFromSpherical(s).add(oc.target);oc.update();dirty=true};
+const spin=(dt,dp,f)=>{if(f!==1){addZoom(Math.log(f)*1.6);return}moved=true;const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(oc.target));s.theta+=dt;s.phi=Math.min(1.42,Math.max(.05,s.phi+dp));s.radius=Math.min(oc.maxDistance,Math.max(14,s.radius*f));cam.position.setFromSpherical(s).add(oc.target);oc.update();dirty=true};
 cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0,1],ArrowRight:[.12,0,1],ArrowUp:[0,-.08,1],ArrowDown:[0,.08,1],'+':[0,0,.88],'=':[0,0,.88],'-':[0,0,1.14]}[e.key];if(k){e.preventDefault();spin(...k)}else if(e.key==='Escape')arm(null)});
+
+/* ---------- zoom: toward the finger or cursor, and all the way out to Oʻahu ---------- */
+oc.enableZoom=false;let zq=0,zp=null,zlock=0;
+const floor=(x,y)=>{aim(x,y);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-.05)return null;const t=-o.y/d.y,p=new THREE.Vector3(o.x+d.x*t,0,o.z+d.z*t);return p.distanceTo(oc.target)<cam.position.distanceTo(oc.target)*1.5?p:null};
+const farOut=()=>homeD()*1.5;
+function zoomBy(f,p){ // scale the whole view about one point on the ground
+  const R0=cam.position.distanceTo(oc.target),R1=Math.min(isleOn?isleR*1.25:farOut()*1.02,Math.max(isleOn?90:14,R0*f)),k=R1/R0;p=p||oc.target.clone();cam.position.sub(p).multiplyScalar(k).add(p);oc.target.sub(p).multiplyScalar(k).add(p);moved=true;dirty=true;
+  if(TR||performance.now()<zlock)return;
+  if(!isleOn&&f>1&&R1>=farOut()*.99){zlock=performance.now()+2400;zq=0;showIsle(true)}
+  else if(isleOn&&f<1&&R1<isleR*(tie?.62:.5)){const[x,z]=e2w(629600,2364500);if(Math.hypot(oc.target.x-x,oc.target.z-z)<150){zlock=performance.now()+3200;zq=0;hideIsle(true)}}}
+function addZoom(l,x,y){if(riding||inVR||performance.now()<zlock)return;if(!turned){turned=true;turnFrom=cam.position.clone()}fly.on=0;zq=Math.max(-1.6,Math.min(1.6,zq+l));
+  if(x==null){zp=null;if(isleOn){const[a,b]=e2w(629600,2364500);zp=l<0?new THREE.Vector3(a,0,b):isleC()}}else zp=floor(x,y);dirty=true}
+const stepZoom=()=>{if(Math.abs(zq)<.002){zq=0;return}const s=calm?zq:zq*.2;zq-=s;zoomBy(Math.exp(s),zp)};
+const onMap=e=>e.target===cv||!!(e.target.closest&&e.target.closest('#tags')); // labels count as the map too
+addEventListener('wheel',e=>{if(!onMap(e))return;e.preventDefault();addZoom(Math.max(-.5,Math.min(.5,e.deltaY*(e.deltaMode?.05:e.ctrlKey?.012:.0022))),e.clientX,e.clientY)},{passive:false});
+let pinch=null;const two=e=>{const[a,b]=e.touches;return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}};
+addEventListener('touchstart',e=>{if(!onMap(e))return;pinch=e.touches.length===2?two(e):null;if(pinch){fly.on=0;zq=0;if(!turned){turned=true;turnFrom=cam.position.clone()}}});
+addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2||riding||performance.now()<zlock)return;const n=two(e);if(n.d>10)zoomBy(Math.pow(pinch.d/n.d,1.15),floor(n.x,n.y));pinch=n});
+for(const k of['touchend','touchcancel'])addEventListener(k,()=>pinch=null);
+{let dn=null,last=null;cv.addEventListener('pointerdown',e=>dn={x:e.clientX,y:e.clientY},true);cv.addEventListener('pointerup',e=>{const x=e.clientX,y=e.clientY,t=performance.now(),touch=e.pointerType==='touch';if(!dn||armed||Math.hypot(x-dn.x,y-dn.y)>8||(!isleOn&&(hit(x,y,touch)||siteHit(x,y,touch)))){last=null;return}
+  if(last&&t-last.t<380&&Math.hypot(x-last.x,y-last.y)<34){addZoom(-.75,x,y);last=null}else last={x,y,t}})}
+$('#zin').onclick=()=>addZoom(-.45);$('#zout').onclick=()=>addZoom(.45);
 
 /* ---------- finding the spot under a finger ---------- */
 const ray=new THREE.Raycaster(),nd=new THREE.Vector2();
@@ -305,7 +327,7 @@ const isleTag=(p,cls,rank,isl,f)=>{const[x,z]=e2w(...p.at),t=mkTag(cls,p.n,f,ran
 if(isleD){isleTag({n:'Kailua',at:[629600,2364500]},'big',-2,2,()=>hideIsle(true)).b.append(el('small','','we are here'));tags[tags.length-1].en=1;
   MOKU.forEach(p=>isleTag(p,'part',1,2,()=>openInfo({...p,e:'a moku, or district',s:'isle'})));NEIGHBORS.forEach(p=>{const t=isleTag(p,'nb',5,1,()=>openInfo(p));t.b.setAttribute('aria-label',p.n+', '+p.e)})}
 function layTags(){
-  const used=[],more=[],dots=layPins(),dt=dockTop(),pan=['#ttl','#top .seg','#path','#side','#key','#card','#say','#tour','#hello .box'].map(q=>$(q)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
+  const used=[],more=[],dots=layPins(),dt=dockTop(),pan=['#ttl','#top .seg','#path','#side','#key','#card','#say','#tour','#hello .box','#zoom'].map(q=>$(q)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(b=>b.width);
   for(const t of[...tags].sort((a,b)=>a.rank-b.rank)){
     let ok=t.at&&(isleOn?!!t.isl:t.isl!==2)&&(!t.on||t.on());
     if(ok){if(!t.w)t.b.classList.remove('two');v3.copy(t.at);v3.y+=t.rank===0?1.6:t.cls==='krc'?0:.5;v3.project(cam);
@@ -494,7 +516,7 @@ pill('labels','Labels',()=>{closeCard();base('Labels','show or hide');const w=el
 pill('grown','Teacher',()=>$('#grown').hidden=false);
 pill('snd','Sound on',()=>setSound(!soundOn));
 pill('help','How to play',()=>startTour());
-pill('isle','See Oʻahu',()=>showIsle()).classList.add('new');
+pill('isle','See Oʻahu',()=>showIsle(true)).classList.add('new');
 pill('fresh','New game',()=>askFresh()).classList.add('new');
 $('#side').children[0].classList.add('main');
 const setEra=e=>{era=e;court.visible=e==='now';bow.visible=state.all&&e==='now';$('#ago').setAttribute('aria-pressed',e==='ago');$('#now').setAttribute('aria-pressed',e==='now');closeCard();arm(null);for(const it of items.values())place(it);siteLook();tray();repaint()};
@@ -602,7 +624,7 @@ let turned=false,turnFrom=null;oc.addEventListener('start',()=>{turned=true;turn
 function startTour(){
   $('#hello').hidden=$('#grown').hidden=true;hideIsle(true);if(riding)endRide(false);if(rain){rain=null;clouds.visible=drops.visible=false}wake();hush();arm(null);closeCard();if(era!=='now')setEra('now');
   const t=nextNeed(),site=Object.keys(SITES).find(s=>left(s)),touch=matchMedia('(pointer:coarse)').matches,A=t&&AREAS[AI[t.a]],S=[];
-  S.push({t:'Look around',m:touch?'Slide one finger to turn the land. Pinch to zoom in.':'Drag the land to turn it. Scroll to zoom in.',go(){goHome(cam.position.length()>450);turned=false},ok:()=>turned&&turnFrom&&cam.position.distanceTo(turnFrom)>2.5&&!fly.on});
+  S.push({t:'Look around',m:touch?'Slide one finger to turn the land. Pinch, or use + and −, to zoom.':'Drag the land to turn it. Scroll, or use + and −, to zoom.',go(){goHome(cam.position.length()>450);turned=false},ok:()=>turned&&turnFrom&&cam.position.distanceTo(turnFrom)>2.5&&!fly.on});
   if(t){
     S.push({t:'Find out what a place needs',m:`These five places need your help. Tap ${A.n}.`,go(){closeCard()},at:()=>pb[t.a],ok:()=>showing===t.a});
     S.push({t:'Pick a job',m:`This card shows what ${A.n} needs. Tap the box with the yellow ring.`,go(){if(showing!==t.a)visit(t.a)},at:()=>showing===t.a?card.querySelectorAll('.nr')[t.i]:null,ok:()=>quest&&quest.id===t.a});
@@ -676,8 +698,8 @@ function vrFrame(){const now=performance.now();stepEase(now);if(rain)stepRain(no
   for(const P of vr.pads){const{o,d}=vrRay(P);ray.set(o,d);const h=ray.intersectObjects(vr.shelf)[0],g=h?null:landHit(o,d),L=(h?h.distance:g?g.t:rig.scale.x*3)/rig.scale.x;P.line.scale.z=L;P.dot.visible=!!(h||g);P.dot.position.copy(P.h.position).addScaledVector(new THREE.Vector3(0,0,-1).applyQuaternion(P.h.quaternion),L);
     const gp=P.src&&P.src.gamepad;if(gp){const x=gp.axes[2]||0,y=gp.axes[3]||0;if(vr.stand){if(Math.abs(x)>.7&&!P.snap){vr.yaw-=Math.sign(x)*Math.PI/6;P.snap=1;placeRig()}else if(Math.abs(x)<.3)P.snap=0}else if(Math.abs(x)>.2||Math.abs(y)>.2){vr.yaw-=x*.02;vr.scale=Math.min(110,Math.max(24,vr.scale*(1+y*.012)));placeRig()}
       const a=gp.buttons[4]&&gp.buttons[4].pressed;if(a&&!P.b[4])rainVR();P.b[4]=a}}}
-if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){$('#vrb').hidden=false;$('#vrn').hidden=false}}).catch(()=>{});
-$('#vrb').onclick=()=>enterVR().catch(()=>{$('#vrn').textContent='VR could not start in this browser.'});
+if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok){$('#vrb').hidden=$('#vrh').hidden=false;$('#vrn').hidden=false}}).catch(()=>{});
+$('#vrb').onclick=$('#vrh').onclick=()=>enterVR().catch(()=>{$('#vrn').textContent=$('#vrh').textContent='VR could not start in this browser.'});
 
 /* ---------- go ---------- */
 judge();tray();setEra('now');state.first=false;homeStat();$('#load').hidden=true;new ResizeObserver(refit).observe($('#dock'));size();goHome();
@@ -687,7 +709,8 @@ const frame=now=>{
   for(let i=leaving.length;i--;){const l=leaving[i],u=(now-l.t)/420;if(u>=1){l.m.scale.setScalar(l.s);l.m.position.y=l.y;leaving.splice(i,1);siteLook();redraw(true)}else{l.m.scale.setScalar(l.s*(1-u*u));l.m.position.y=l.y+u*2.4;l.m.rotation.y+=.12;dirty=true}}
   if(riding)stepRide(now);else offset();
   if(!riding)alive(now);
-  const t=oc.target;if(!isleOn&&!fly.on){oc.maxDistance=420;t.x=Math.max(-52,Math.min(52,t.x));t.z=Math.max(-56,Math.min(56,t.z))}if(isleOn&&!fly.on)t.copy(isleT);if(!riding&&!fly.on)oc.update();stepTie(now);
+  if(!riding&&!fly.on)stepZoom();
+  const t=oc.target;if(!isleOn&&!fly.on){oc.maxDistance=farOut()*1.03;const tx=t.x,tz=t.z;t.x=Math.max(-52,Math.min(52,t.x));t.z=Math.max(-56,Math.min(56,t.z));cam.position.x+=t.x-tx;cam.position.z+=t.z-tz}if(isleOn&&!fly.on){const m=isleC(),tx=t.x,tz=t.z;t.x=Math.max(m.x-330,Math.min(m.x+330,t.x));t.z=Math.max(m.z-260,Math.min(m.z+260,t.z));cam.position.x+=t.x-tx;cam.position.z+=t.z-tz}if(!riding&&!fly.on)oc.update();stepTie(now);
   for(let i=pops.length;i--;){const p=pops[i],u=(now-p.t)/420;if(u>=1){p.m.scale.setScalar(p.s);pops.splice(i,1);R.shadowMap.needsUpdate=true}else p.m.scale.setScalar(p.s*(1+Math.sin(u*Math.PI*2.5)*.35*(1-u))*Math.min(1,u*3+.2));dirty=true}
   if(fly.on){const u=Math.min(1,(now-fly.t)/(fly.d||1300)),v=u*u*(3-2*u);oc.target.lerpVectors(fly.a,fly.b,v);{const A=new THREE.Spherical().setFromVector3(fly.p.clone().sub(fly.a)),B_=new THREE.Spherical().setFromVector3(fly.q.clone().sub(fly.b));let dt=B_.theta-A.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));A.radius=Math.exp(Math.log(A.radius)*(1-v)+Math.log(B_.radius)*v);A.theta+=dt*v;A.phi+=(B_.phi-A.phi)*v;cam.position.setFromSpherical(A).add(oc.target)}cam.lookAt(oc.target);if(u>=1)fly.on=0;dirty=true}
   stepEase(now);if(rain)stepRain(now);tourTick(now);

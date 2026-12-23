@@ -124,6 +124,10 @@ body.ride #top,body.ride #dock,body.ride #key,body.ride #say,body.ride #card,bod
 #isle .row{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.65rem}#isle .row button{min-height:2.9rem;padding:0 1.1rem;border-radius:1.45rem;background:var(--soft);font-weight:700;font-size:1.05rem}
 #ties{display:contents}#ties button[aria-pressed=true]{background:var(--leaf);color:var(--card)}#isle .row #back{background:var(--sun);color:var(--sunink)}
 #key .nx{width:1.3rem;height:1.3rem;flex:none;margin-left:.4rem;color:#c2412d}
+#zoom{position:fixed;left:.75rem;bottom:calc(var(--dock) + 3.7rem);display:flex;border-radius:1.45rem;overflow:hidden;background:var(--card);box-shadow:var(--shadow);z-index:1}#zoom button{width:3.3rem;height:2.9rem;min-height:44px;background:none;font-size:1.7rem;font-weight:700;line-height:1}#zoom button+button{border-left:2px solid var(--soft)}
+body.isl #zoom{bottom:calc(var(--dock) + .8rem)}body.ride #zoom,body:has(#hello:not([hidden])) #zoom{display:none}
+@media(max-width:640px){#zoom{bottom:calc(var(--dock) + 5.5rem)}#zoom:has(~ #say:not([hidden])),#zoom:has(~ #card:not([hidden])){visibility:hidden}}
+@media(max-height:640px){#zoom{bottom:calc(var(--dock) + .75rem)}}
 #north{display:none;position:fixed;right:.9rem;top:.75rem;width:3.6rem;height:4.4rem;border-radius:1.2rem;background:var(--card);box-shadow:var(--shadow);place-items:center;align-content:center;font-size:1.05rem;line-height:1;z-index:1}#north .nx{width:2.2rem;height:2.2rem;color:#c2412d}#north b{font-weight:800}
 body.isl #north{display:grid}
 body.isl #isle{display:block}body.isl #dock,body.isl #path,body.isl #side,body.isl #key,body.isl #say,body.isl #top .seg{display:none}
@@ -131,6 +135,7 @@ body:has(#hello:not([hidden])) #isle,body:has(#hello:not([hidden])) #top{visibil
 .tag.nb{background:#ffffffd9;color:#33535a;font-weight:500}
 @media(max-width:640px){#isle h2{font-size:1.2rem}#isle p{font-size:.95rem}#isle .row button{padding:0 .8rem;font-size:.95rem}}
 </style>
+<div id="zoom" role="group" aria-label="Zoom"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button></div>
 <div id="north"><svg class="nx" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l6.500 19L12 17z" fill="currentColor"/><path d="M12 2L5.500 21 12 17z" fill="currentColor" opacity=".45"/></svg><b>N</b></div>
 <div id="isle"><h2>Kailua is one part of Oʻahu</h2><p>Wind, water, fish and birds cross every line on this map. When we care for Kailua, our neighbors feel it too.</p><div class="row"><span id="ties" role="group" aria-label="How Kailua is connected"></span><button id="back">Back to Kailua</button></div></div>
 <div id="dock"><div id="tabs" role="tablist" aria-label="Things to place"></div><div id="tray"></div></div>
@@ -189,7 +194,7 @@ body:has(#hello:not([hidden])) #isle,body:has(#hello:not([hidden])) #top{visibil
 <p>Kailua is an ahupuaʻa on the island of Oʻahu. It runs from the mountains to the sea, and water connects it all.</p>
 <p>But the land is tired and the bay is muddy. Put plants, water and people back where they belong.</p>
 <p>When all five places are healthy, Kailua will be ʻāina momona: land full of life!</p>
-<div class="row"><button class="go" id="how">Show me how to play</button><button class="go alt" id="start">Skip, I know how</button></div></div></div>
+<div class="row"><button class="go" id="how">Show me how to play</button><button class="go alt" id="start">Skip, I know how</button><button class="go alt" id="vrh" hidden>Open in VR (ages 10 and up)</button></div></div></div>
 
 <form id="name" class="veil" hidden><div class="box"><h2 id="nameh">Name this place</h2><input id="txt" maxlength="40" autocomplete="off" autocapitalize="sentences" placeholder="My favorite beach" aria-labelledby="nameh"><p class="fine">Use a place name, not your own name.</p><div class="row"><button class="go">Add label</button><button type="button" class="go alt" id="nox">Not now</button></div></div></form>
 
@@ -214,5 +219,5 @@ body:has(#hello:not([hidden])) #isle,body:has(#hello:not([hidden])) #top{visibil
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script src="content.js?v=4"></script><script src="models.js?v=4"></script><script src="game.js?v=4"></script>
+<script src="content.js?v=5"></script><script src="models.js?v=5"></script><script src="game.js?v=5"></script>
 </body></html>
