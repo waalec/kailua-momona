@@ -151,8 +151,8 @@ const stepTie=now=>{if(!tie)return;for(const q of ties[tie].runs)q.b.forEach((b,
 const isleC=()=>{const[x,z]=e2w(608500,2374500);return new THREE.Vector3(x,0,z)};
 const free=()=>{const b=$('#hello').hidden?null:$('#hello .box').getBoundingClientRect(),l=innerWidth>innerHeight&&innerWidth>800;return b?l?{l:b.right,t:0,r:innerWidth,b:innerHeight}:{l:0,t:0,r:innerWidth,b:b.top}:{l:0,t:innerWidth<641?90:20,r:tie&&innerWidth>640&&!$('#card').hidden?$('#card').getBoundingClientRect().left:innerWidth,b:tie&&innerWidth<641&&!$('#card').hidden?$('#card').getBoundingClientRect().top:dockTop()}};
 const NEAR={rain:[629000,2370000,290],oopu:[630300,2368200,190],aeo:[627000,2368000,130],wai:[631200,2362600,110]};let isleT=isleC();
-function isleCam(smooth){oc.maxDistance=2600;const p=cam.position.clone(),a=oc.target.clone(),v=NEAR[tie],[wx,wy]=v?[v[2],v[2]*.75]:[760,430],f=free(),d=Math.max(wx/(f.r-f.l),wy/Math.max(120,f.b-f.t))*innerHeight/(2*Math.tan(Math.PI/12))*1.02;
-  isleT=isleC();if(v){const[x,z]=e2w(v[0],v[1]);isleT.set(x,0,z)}fly.on=0;oc.target.copy(isleT);cam.position.set(.36,.8,-.6).normalize().multiplyScalar(d).add(isleT);oc.update();
+function isleCam(smooth){oc.maxDistance=2600;const p=cam.position.clone(),a=oc.target.clone(),v=NEAR[tie],[wx,wy]=v?[v[2],v[2]*.75]:[740,520],f=free(),d=Math.max(wx/(f.r-f.l),wy/Math.max(120,f.b-f.t))*innerHeight/(2*Math.tan(Math.PI/12))*1.02;
+  isleT=isleC();if(v){const[x,z]=e2w(v[0],v[1]);isleT.set(x,0,z)}fly.on=0;oc.target.copy(isleT);cam.position.set(0,.84,.54).normalize().multiplyScalar(d).add(isleT);oc.update();
   if(smooth&&!calm){Object.assign(fly,{on:1,d:1400,t:performance.now(),a,b:isleT.clone(),p,q:cam.position.clone()});cam.position.copy(p);oc.target.copy(a)}else offset(true);moved=false;dirty=true}
 function showIsle(){if(inVR||!isleD)return;if(riding)endRide(false);endTour();hush();arm(null);closeCard();isleOn=true;isleArt.visible=true;document.body.classList.add('isl');setTie(null);refit();isleCam()}
 function hideIsle(go){if(!isleOn)return;isleOn=false;tie=null;isleArt.visible=false;document.body.classList.remove('isl');closeCard();refit();if(go)goHome(true)}
@@ -642,7 +642,7 @@ $('#bigb').onclick=()=>{$('#grown').hidden=true;bigScreen(!big)};
 
 /* ---------- which way is mauka? ---------- */
 const MK=(()=>{const a=e2w(632300,2367600),b=e2w(626200,2361600);return new THREE.Vector2(b[0]-a[0],b[1]-a[1]).normalize()})();
-const compass=()=>{const f=new THREE.Vector3();cam.getWorldDirection(f);const l=Math.hypot(f.x,f.z)||1,fx=f.x/l,fz=f.z/l,ang=Math.atan2(MK.x*-fz+MK.y*fx,MK.x*fx+MK.y*fz);$('#mk').style.transform=`rotate(${ang.toFixed(3)}rad)`;$('#ks').style.transform=`rotate(${(ang+Math.PI).toFixed(3)}rad)`};
+const compass=()=>{const f=new THREE.Vector3();cam.getWorldDirection(f);document.querySelectorAll('.nx').forEach(e=>e.style.transform=`rotate(${Math.atan2(-f.x,-f.z).toFixed(3)}rad)`);const l=Math.hypot(f.x,f.z)||1,fx=f.x/l,fz=f.z/l,ang=Math.atan2(MK.x*-fz+MK.y*fx,MK.x*fx+MK.y*fz);$('#mk').style.transform=`rotate(${ang.toFixed(3)}rad)`;$('#ks').style.transform=`rotate(${(ang+Math.PI).toFixed(3)}rad)`};
 
 /* ---------- VR: a tabletop Kailua, or stand inside it (needs its own web address, see README) ---------- */
 let rig=null,vr=null;
@@ -689,7 +689,7 @@ const frame=now=>{
   if(!riding)alive(now);
   const t=oc.target;if(!isleOn&&!fly.on){oc.maxDistance=420;t.x=Math.max(-52,Math.min(52,t.x));t.z=Math.max(-56,Math.min(56,t.z))}if(isleOn&&!fly.on)t.copy(isleT);if(!riding&&!fly.on)oc.update();stepTie(now);
   for(let i=pops.length;i--;){const p=pops[i],u=(now-p.t)/420;if(u>=1){p.m.scale.setScalar(p.s);pops.splice(i,1);R.shadowMap.needsUpdate=true}else p.m.scale.setScalar(p.s*(1+Math.sin(u*Math.PI*2.5)*.35*(1-u))*Math.min(1,u*3+.2));dirty=true}
-  if(fly.on){const u=Math.min(1,(now-fly.t)/(fly.d||1300)),v=u*u*(3-2*u);oc.target.lerpVectors(fly.a,fly.b,v);cam.position.lerpVectors(fly.p,fly.q,v);cam.lookAt(oc.target);if(u>=1)fly.on=0;dirty=true}
+  if(fly.on){const u=Math.min(1,(now-fly.t)/(fly.d||1300)),v=u*u*(3-2*u);oc.target.lerpVectors(fly.a,fly.b,v);{const A=new THREE.Spherical().setFromVector3(fly.p.clone().sub(fly.a)),B_=new THREE.Spherical().setFromVector3(fly.q.clone().sub(fly.b));let dt=B_.theta-A.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));A.radius=Math.exp(Math.log(A.radius)*(1-v)+Math.log(B_.radius)*v);A.theta+=dt*v;A.phi+=(B_.phi-A.phi)*v;cam.position.setFromSpherical(A).add(oc.target)}cam.lookAt(oc.target);if(u>=1)fly.on=0;dirty=true}
   stepEase(now);if(rain)stepRain(now);tourTick(now);
   if(dirty){dirty=false;R.render(sc,cam);if(!riding){layTags();compass()}}
 };
