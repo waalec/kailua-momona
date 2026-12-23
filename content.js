@@ -21,7 +21,7 @@ const SOURCES={
 };
 // Short English meanings. These words can be tapped wherever they appear in a card.
 const GLOSS={
-  'ahupuaʻa':'a section of land, often from the mountains to the sea, and the people who care for it','ʻāina momona':'land full of life','kuleana':'responsibility','mālama':'to care for',
+  'ahupuaʻa':'a section of land, often from the mountains to the sea, and the people who care for it','ʻāina momona':'land full of life','māʻona':'well fed','kuleana':'responsibility','mālama':'to care for',
   'uka':'the uplands','kula':'plains and fields','kai':'the sea','kahawai':'stream','muliwai':'where stream meets sea','kahakai':'the beach',
   'ʻauwai':'a ditch that carries water to the loʻi','konohiki':'the person who helps everyone share','kapu':'off limits, so it can rest','mauka':'toward the mountains','makai':'toward the sea','wai':'fresh water','ua':'rain',
   'heiau':'a sacred place','moʻo':'a water guardian','loʻi':'wet taro patch','kalo':'taro','loko iʻa':'fishpond','lehua':'the ʻōhiʻa flower',
@@ -100,8 +100,8 @@ const AREAS=[
    needs:[{clear:'dump',c:5,pic:'trash',t:'Clear the dump',e:'pick up the rubbish'},{clear:'mangrove',c:5,pic:'mangrove',t:'Pull the mangrove',e:'weeds that block the stream'},{k:['loko'],c:1,t:'Loko iʻa at Kawainui',e:'fishpond'},{k:['makaloa'],c:2,t:'Makaloa',e:'marsh plant'},{k:['crew'],c:1,who:1,t:'Mālama crew to pull weeds',e:'a caring crew'},{k:['kiai'],c:1,who:1,near:['loko'],t:'Kiaʻi loko to care for the fishpond',e:'a fishpond caretaker'}]},
   {id:'town',n:'Our town',e:'where we live today',look:[630300,2366900,58],
    sick:'Rain cannot soak into roofs and roads. It rushes straight to the sea.',
-   well:'Our town drinks the rain! Gardens and trees soak it up, just like the old farm fields did.',back:'Kids are playing in the shade.',
-   needs:[{clear:'pipes',c:3,pic:'leak',t:'Seal the leaking pipes',e:'keep sewage out of the bay'},{k:['garden','barrel'],c:2,t:'Rain gardens and rain barrels',grow:1},{k:['ulu','niu','kukui'],c:2,t:'Shade trees'},{k:['ohana'],c:1,who:1,near:['garden','barrel'],t:'ʻOhana to care for the rain garden',e:'a family'}]},
+   well:'Our town is made for people and for water! We have homes, schools and food, and our gardens and trees soak up the rain.',back:'Kids are playing in the shade.',
+   needs:[{clear:'pipes',c:3,pic:'leak',t:'Seal the leaking pipes',e:'keep sewage out of the bay'},{k:['home','school','store'],c:1,t:'A home, school or market',e:'a place for people today'},{k:['garden','barrel'],c:2,t:'Rain gardens and rain barrels',grow:1},{k:['ulu','niu','kukui'],c:2,t:'Shade trees'},{k:['ohana'],c:1,who:1,near:['garden','barrel'],t:'ʻOhana to care for the rain garden',e:'a family'}]},
   {id:'kai',n:'Kai',e:'the bay',look:[632200,2367700,62],
    sick:'The bay is muddy. Mud covers the coral, so the fish swim away.',
    well:'The bay is clear! The coral can breathe and there is food for everyone.',back:'The honu and heʻe came home.',

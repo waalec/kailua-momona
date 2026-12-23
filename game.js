@@ -500,7 +500,7 @@ function areaCard(id){const a=AREAS[AI[id]];hush();closeCard();showing=id;base(a
 function visit(id){hideIsle();flyTo(...AREAS[AI[id]].look);areaCard(id);dirty=true}
 function healed(a){hush();arm(null);sound('chime');flyTo(...a.look);closeCard();base(a.n+' is healthy!');card.append(el('p','t',a.well),el('p','yes',a.back));const nx=AREAS.find(x=>!state.done[x.id]);if(nx){const b=el('button','go',`Next: ${nx.n}`);b.style.marginTop='.75rem';b.onclick=()=>visit(nx.id);card.append(b)}dirty=true}
 function finale(){hush();arm(null);sound('win');moved=false;goHome();closeCard();base('ʻĀina momona!','land full of life');
-  card.append(el('p','t','You did it! From uka to kai, Kailua can feed and care for everyone again.'),el('p','t','It stays this way only if people keep up their kuleana. What is yours? How could you help rain soak in at home or school?'));{const b=el('button','go','Who else did we help?');b.style.marginTop='.75rem';b.onclick=()=>showIsle();card.append(b)}
+  card.append(el('p','t','You did it! You designed a Kailua where people live today and the land stays full of life. Everyone here can be māʻona.'),el('p','t','It stays this way only if people keep up their kuleana. What is yours? How could you help rain soak in at home or school?'));{const b=el('button','go','Who else did we help?');b.style.marginTop='.75rem';b.onclick=()=>showIsle();card.append(b)}
   if(!locked()){const b=el('button','go','Put our promise on the map');b.style.marginTop='.75rem';b.onclick=()=>{closeCard();promise=1;arm('label')};const g=el('button','go','New game');g.style.cssText='margin:.75rem 0 0 .5rem;background:var(--soft);color:var(--ink)';g.onclick=()=>askFresh();card.append(b,g)}dirty=true}
 let promise=0;
 
