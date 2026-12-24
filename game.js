@@ -434,7 +434,7 @@ const leaving=[];
 function siteLook(){for(const j of junk){const c=items.has(j.id);j.m.visible=era==='now'&&(!c||leaving.some(l=>l.m===j.m));j.a.visible=c&&era==='now'}}
 for(const s in SITES){const S_=SITES[s],mid=S_.at[Math.floor(S_.at.length/2)];const t=mkTag('site',S_.n,()=>goSite(s),1.5);const[x,z]=e2w(...mid);t.at=new THREE.Vector3(x,hAt(x,z)+1.5,z);t.on=()=>era==='now'&&left(s)>0&&work!==s;t.en=1;t.b.append(el('small','',S_.e));t.b.setAttribute('aria-label',S_.n+', '+S_.e)}
 function goSite(s){const S_=SITES[s],n=left(s);if(era!=='now')setEra('now');hush();arm(null);closeCard();const m=S_.at[Math.floor(S_.at.length/2)];flyTo(m[0],m[1],S_.at.length>1?26:22);if(!n){siteCard(s);return}work=s;if(showing)showing=S_.area;if(small())gOpen=false;drawGoals();drawSay(S_.n,S_.do,'',{pic:S_.m,count:`${S_.at.length-n}/${S_.at.length}`})}
-function siteCard(s){const S_=SITES[s];hush();closeCard();base(S_.done,S_.n);card.append(el('p','t',S_.t),el('p','real','In real life: '+S_.real),el('p','t',S_.ask));const b=el('button','go','Back to '+AREAS[AI[S_.area]].n);b.style.marginTop='.75rem';b.onclick=()=>visit(S_.area);card.append(b);dirty=true}
+function siteCard(s){const S_=SITES[s];hush();closeCard();base(S_.done,S_.n);card.append(el('p','t',S_.t),el('p','real','A story: '+S_.story),el('p','t',S_.ask));const b=el('button','go','Back to '+AREAS[AI[S_.area]].n);b.style.marginTop='.75rem';b.onclick=()=>visit(S_.area);card.append(b);dirty=true}
 function clearOne(j){if(locked()||items.has(j.id))return;const S_=SITES[j.s];closeCard();if(!calm)leaving.push({m:j.m,t:performance.now(),y:j.m.position.y,s:j.m.scale.x});mute++;save(j.id,{k:'clear',site:j.s,i:j.i,e:0,n:0,t:Date.now()});judge();mute--;sound(j.s==='gate'?'pop':'crunch');
   const n=left(j.s);if(n)drawSay(S_.n,S_.do,'good',{pic:S_.m,count:`${S_.at.length-n}/${S_.at.length}`});else{sound('chime');siteCard(j.s);if(state.all)later(finale)}}
 function putNew(kind,p){
@@ -497,7 +497,7 @@ const pb={};AREAS.forEach(a=>{const b=el('button','step');b.onclick=()=>visit(a.
 function paths(){AREAS.forEach((a,i)=>{const b=pb[a.id],h=state.have[a.id]||[],n=h.reduce((s,x)=>s+x.h,0),c=h.reduce((s,x)=>s+x.c,0);b.innerHTML=ringSvg(state.prog[i],state.done[a.id]);const nm=el('span','',a.n);nm.append(el('small','',a.e));b.append(nm);b.setAttribute('aria-label',`${a.n}, ${a.e}: ${n} of ${c}${state.done[a.id]?', healthy':''}`)});drawGoals();homeStat()}
 let showing=null;
 // the goals for one place: always on screen, folds down to a bar, never closes
-let gOpen=true,gSig='';const goals=$('#goals'),small=()=>innerWidth<641;
+let gOpen=true,gSig='';const goals=$('#goals'),small=()=>innerWidth<641||innerHeight<561;
 const fold=v=>{gOpen=v;drawGoals()};
 function areaCard(id){hush();closeCard();showing=id;gOpen=true;drawGoals();const b=goals.querySelector('.gb');if(b)b.scrollTop=0}
 function drawGoals(){
@@ -514,9 +514,21 @@ function drawGoals(){
 function visit(id){hideIsle();flyTo(...AREAS[AI[id]].look);areaCard(id);dirty=true}
 function healed(a){hush();arm(null);sound('chime');flyTo(...a.look);closeCard();base(a.n+' is healthy!');card.append(el('p','t',a.well),el('p','yes',a.back));const nx=AREAS.find(x=>!state.done[x.id]);if(nx){const b=el('button','go',`Next: ${nx.n}`);b.style.marginTop='.75rem';b.onclick=()=>visit(nx.id);card.append(b)}dirty=true}
 function finale(){hush();arm(null);sound('win');moved=false;goHome();closeCard();base('ʻĀina momona!','land full of life');
-  card.append(el('p','t','You did it! You designed a Kailua where people live today and the land stays full of life. Everyone here can be māʻona.'),el('p','t','It stays this way only if people keep up their kuleana. What is yours? How could you help rain soak in at home or school?'));{const b=el('button','go','Who else did we help?');b.style.marginTop='.75rem';b.onclick=()=>showIsle();card.append(b)}
+  card.append(el('p','t','You did it! You designed a Kailua where people live today and the land stays full of life. Everyone here can be māʻona.'),el('p','t','It stays this way only if people keep up their kuleana. What is yours? How could you help rain soak in at home or school?'));{const b=el('button','go','See what your land gives');b.style.marginTop='.75rem';b.onclick=results;card.append(b);if(!locked()&&!inVR)setTimeout(()=>{if(state.all&&!inVR&&!document.querySelector('.veil:not([hidden])')&&!isleOn&&!riding)results()},calm?300:3200)}{const b=el('button','go','Who else did we help?');b.style.marginTop='.75rem';b.onclick=()=>showIsle();card.append(b)}
   if(!locked()){const b=el('button','go','Put our promise on the map');b.style.marginTop='.75rem';b.onclick=()=>{closeCard();promise=1;arm('label')};const g=el('button','go','New game');g.style.cssText='margin:.75rem 0 0 .5rem;background:var(--soft);color:var(--ink)';g.onclick=()=>askFresh();card.append(b,g)}dirty=true}
 let promise=0;
+// Everything the finished Kailua gives: counted from what is really on the map.
+const tally=()=>{const on=[...items.values()].filter(i=>i.mesh&&i.pos&&KINDS[i.d.k]).filter(i=>{const z=zoneAt(i.pos.x,i.pos.z);return z&&(KINDS[i.d.k].z.some(a=>z.set.includes(a))||i.d.k==='kalo'&&areasAt(i.pos.x,i.pos.z).includes('kahawai'))}),num=k=>on.filter(i=>i.d.k===k).length;
+  const gives=GIVES.map(v=>({...v,c:v.k.reduce((s,k)=>s+num(k),0)+(v.sites||[]).filter(s=>!left(s)).length})).filter(v=>v.c);
+  const food=FOOD.map(f=>({...f,c:num(f.k),t:num(f.k)*f.lb})).filter(f=>f.c);return{gives,food,also:ALSO.filter(k=>num(k)),lb:food.reduce((s,f)=>s+f.t,0)}};
+function results(){const T=tally(),B=$('#endb'),fmt=n=>n.toLocaleString('en-US');B.textContent='';
+  const img=k=>{const i=el('img');i.src=pics[k];i.alt='';return i};
+  B.append(el('h3','',`Food for people, in one year`));const big=el('p','sum');big.append(el('b','',`About ${fmt(T.lb)} pounds`),el('span','','that could be one meal for each pound'));B.append(big);
+  const F=el('div','eg');for(const f of T.food){const d=el('div','er'),x=el('span','tx');x.append(el('b','',f.n),el('small','',f.e));d.append(img(f.k),x,el('b','ct',fmt(f.t)+' lb'));F.append(d)}B.append(F);
+  if(T.also.length)B.append(el('p','t','Also growing: '+T.also.map(k=>`${KINDS[k].n} (${KINDS[k].e})`).join(', ')+'.'));
+  B.append(el('h3','',`${T.gives.length} ways your land takes care of life`));const G=el('div','eg');for(const v of T.gives){const d=el('div','er'),x=el('span','tx');x.append(el('b','',v.n),el('small','',v.e));d.append(img(v.pic),x,el('b','ct','✓ '+v.c));d.title=SOURCES[v.s];G.append(d)}B.append(G);
+  B.append(el('p','fine','Grown-ups call these ecosystem services. The number shows how many things you placed or fixed that help. Food is an estimate, and the Teacher page shows how it is counted.'),(()=>{const d=el('details','fine'),u=el('ul');d.append(el('summary','','Where this comes from'));for(const s of new Set(['food',...T.gives.map(v=>v.s)]))u.append(el('li','',SOURCES[s]));d.append(u);return d})());
+  $('#end').hidden=false;$('#end').scrollTop=0;$('#endok').focus({preventScroll:true})}
 
 /* ---------- buttons ---------- */
 const B={};
@@ -543,6 +555,7 @@ const begin=()=>{$('#hello').hidden=true;try{localStorage.setItem(SEEN,'1')}catc
 $('#how').onclick=()=>startTour();
 $('#start').onclick=()=>{begin();hideIsle(true);if(!state.all)visit((AREAS.find(a=>!state.done[a.id])||AREAS[0]).id)};
 $('#gx').onclick=()=>$('#grown').hidden=true;
+$('#endok').onclick=()=>{$('#end').hidden=true};$('#endnew').onclick=()=>{$('#end').hidden=true;askFresh()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#end').hidden){e.stopImmediatePropagation();$('#end').hidden=true}},true);
 {let from=null,cur=null;const shut=()=>{if(!cur)return;cur.hidden=true;cur=null;from&&from.focus({preventScroll:true})},show=(id,b)=>{from=b;cur=$(id);cur.hidden=false;cur.scrollTop=0;cur.querySelector('[data-shut]').focus({preventScroll:true})};
   $('#ahus').textContent='From: '+SOURCES.ahu;document.querySelectorAll('[data-ahu]').forEach(b=>b.onclick=()=>show('#ahu',b));$('#ago').onclick=()=>show('#past',$('#ago'));document.querySelectorAll('[data-shut]').forEach(b=>b.onclick=shut);
   for(const id of['#ahu','#past'])$(id).addEventListener('click',e=>{if(e.target===$(id))shut()});addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){e.stopImmediatePropagation();shut()}},true)}
@@ -745,6 +758,6 @@ const frame=now=>{
 };
 for(const l of LINKS){const b=el('button','',l.n);b.dataset.k=l.id;b.onclick=()=>setTie(tie===l.id?null:l.id);$('#ties').append(b)}$('#back').onclick=()=>hideIsle(true);
 hello();new ResizeObserver(refit).observe($('#isle'));R.setAnimationLoop(frame);
-window.game={clearOne,goSite,siteCard,junk,left,startRide,stepRide,get riding(){return riding},set riding(v){riding=v},assist,bigScreen,showMe,startQuest,goHome,vo,sound,get armed(){return armed},enterVR,get inVR(){return inVR},judge,state,seen,visit,areasAt,healed,finale,R,sc,cam,oc,frame,items,putNew,e2w,zoneAt,startRain,setEra,startTour,showIsle,hideIsle,setTie,get isleOn(){return isleOn},iAt,get tour(){return TR&&TR.i},spot,hAt,get rain(){return rain},set rain(v){rain=v},redraw,openItem};
+window.game={clearOne,goSite,siteCard,junk,left,startRide,stepRide,get riding(){return riding},set riding(v){riding=v},assist,bigScreen,showMe,startQuest,goHome,vo,sound,get armed(){return armed},enterVR,get inVR(){return inVR},judge,state,seen,visit,areasAt,healed,finale,tally,results,R,sc,cam,oc,frame,items,putNew,e2w,zoneAt,startRain,setEra,startTour,showIsle,hideIsle,setTie,get isleOn(){return isleOn},iAt,get tour(){return TR&&TR.i},spot,hAt,get rain(){return rain},set rain(v){rain=v},redraw,openItem};
 })().catch(e=>{console.error(e);$('#load').hidden=true;$('#stat').textContent='The 3D map could not open in this browser.'});
 }

@@ -212,6 +212,12 @@ body.isl #goals,body.ride #goals,body:has(#hello:not([hidden])) #goals{display:n
 @media(max-height:560px){#side{width:18.6rem}#tabs button{min-height:2.5rem}#zoom{left:21rem!important;bottom:calc(var(--dock) + .5rem)!important}
  #goals{max-height:calc(100dvh - var(--dock) - 5rem)!important}body.more #side{width:21rem}}
 </style>
+<style>
+/* a job message is open: lift the zoom buttons above it, or hide them where there is no room (pinch still works) */
+body:not(.isl):has(#say:not([hidden])) #zoom{bottom:calc(var(--dock) + 7.4rem)!important}
+@media(max-height:560px) and (min-width:641px){body #say:not([hidden]){left:21rem!important;right:.875rem!important;max-width:none!important;transform:none!important;margin:0!important;bottom:calc(var(--dock) + 5.85rem)!important}}
+@media(max-width:640px),(max-height:740px){body:not(.isl):has(#say:not([hidden])) #zoom{visibility:hidden}}
+</style>
 <div id="spot" hidden></div><div id="tour" role="region" aria-label="How to play" aria-live="polite" hidden></div>
 <div id="load"><i></i></div>
 <section id="goals" hidden aria-label="Goals for this place"></section>
@@ -227,12 +233,18 @@ body.isl #goals,body.ride #goals,body:has(#hello:not([hidden])) #goals{display:n
 
 <div id="fresh" class="veil" style="z-index:7" role="dialog" aria-modal="true" aria-labelledby="freshh" hidden><div class="box"><h2 id="freshh">Start a new game?</h2><p>This clears everything on the map. Kailua will need help again.</p><p class="fine">Changed your mind? Press Undo before you leave the page.</p><div class="row"><button class="go" id="yes">Yes, new game</button><button class="go alt" id="no">Keep playing</button></div></div></div>
 
+<style>
+#end .box{width:min(46rem,100%)}#end h3{margin-top:1rem;font-size:1.2rem;color:var(--leaf)}#end .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin-top:.2rem}#end .sum b{font-size:2rem;font-weight:800;line-height:1.1}
+.eg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.45rem;margin-top:.55rem}.er{display:flex;align-items:center;gap:.6rem;background:var(--soft);border-radius:1rem;padding:.35rem .8rem .35rem .4rem}.er img{width:2.7rem;height:2.7rem;flex:none}.er .tx{flex:1;line-height:1.2}.er .tx b,.er .tx small{display:block}.er .tx small{font-size:.875rem}.er .ct{white-space:nowrap}#end .fine{margin-top:.7rem}#end summary{cursor:pointer;min-height:2.5rem;display:flex;align-items:center;font-weight:700;text-decoration:underline}
+</style>
+<div id="end" class="veil" style="z-index:6" role="dialog" aria-modal="true" aria-labelledby="endh" hidden><div class="box"><h2 id="endh">What your Kailua gives</h2><div id="endb"></div><div class="row"><button class="go" id="endok">Back to my Kailua</button><button class="go alt" id="endnew">New game</button></div></div></div>
+
 <div id="past" class="veil" style="z-index:8" role="dialog" aria-modal="true" aria-labelledby="pasth" hidden><div class="box"><button class="x" data-shut aria-label="Close">✕</button><h2 id="pasth">Long ago: what we know</h2>
 <p>We do not draw a picture of old Kailua. We have not found a map with enough detail, and we will not guess. Here is what researchers and moʻolelo tell us.</p>
 <h3>Kawainui fed many people</h3><p>It was a freshwater fishpond of about 450 acres. Loʻi kalo with walls stood around it. This area fed one of the largest Hawaiian settlements.</p><p class="fine">From the <a href="https://www.ramsar.org/news/usa-designates-site-hawaiian-islands" target="_blank" rel="noopener">Ramsar wetland listing</a>, which draws on Handy and others (1972), Kelly and Clark (1980), Kelly and Nakamura (1981), and Drigot and Seto (1982)</p>
 <h3>People used a little land very well</h3><p>Across Hawaiʻi, people changed less than 15 of every 100 acres. That land gave them everything they needed.</p><p class="fine">Samuel M. Gon III, Stephanie Tom and Ulalia Woodside, <a href="https://doi.org/10.3390/su10103420" target="_blank" rel="noopener">ʻĀina Momona, Honua Au Loli</a> (2018)</p>
 <h3>There were many ways to farm</h3><p>Farmers grew kalo in loʻi, ʻuala on dry land, and mixed gardens of trees and crops on valley slopes.</p><p class="fine">Natalie Kurashima, Lucas Fortini and Tamara Ticktin, <a href="https://doi.org/10.1038/s41893-019-0226-1" target="_blank" rel="noopener">Nature Sustainability</a> (2019)</p>
-<h3>The moʻolelo remember the fish</h3><p>In the moʻolelo of Mākālei, the ancestor Haumea takes revenge on the rulers of Kailua. The Mākālei branch draws the fish out of Kawainui and Kaʻelepulu.</p><p class="fine">Johanna K. Stone, <a href="https://scholarspace.manoa.hawaii.edu/server/api/core/bitstreams/81e54acf-0543-46b6-8598-6ae2a54d98ba/content" target="_blank" rel="noopener">thesis in ʻōlelo Hawaiʻi</a>, Kawaihuelani, UH Mānoa (2014)</p>
+<h3>The moʻolelo remember the fish</h3><p>In the moʻolelo of Mākālei, a special branch draws the fish out of the ponds of Kawainui and Kaʻelepulu.</p><p class="fine">Johanna K. Stone, <a href="https://scholarspace.manoa.hawaii.edu/server/api/core/bitstreams/81e54acf-0543-46b6-8598-6ae2a54d98ba/content" target="_blank" rel="noopener">thesis in ʻōlelo Hawaiʻi</a>, Kawaihuelani, UH Mānoa (2014)</p>
 <div class="row"><button class="go" data-shut>Got it</button></div></div></div>
 
 <div id="ahu" class="veil" style="z-index:8" role="dialog" aria-modal="true" aria-labelledby="ahuh" hidden><div class="box"><button class="x" data-shut aria-label="Close">✕</button><h2 id="ahuh">What is an ahupuaʻa?</h2>
@@ -252,16 +264,16 @@ body.isl #goals,body.ride #goals,body:has(#hello:not([hidden])) #goals{display:n
 <h3>Ideas for teaching</h3><ul><li>The goal is not to go back in time. Ask, “How can we live here now and leave the land with more life than we found?”</li><li>Let children guess before you press anything.</li><li>When something is in the wrong place, ask “What does it need?” before you press Show me.</li><li>For older children: add houses and a market to Our town. What does the town need now?</li><li>Afterwards, walk outside. Where does the rain go at your school?</li></ul>
 <h3>New game</h3><p class="fine">This removes everything the class has placed, so Kailua needs help again. Undo brings it back until you leave the page.</p>
 <div class="row"><button class="go alt" id="clear">New game</button></div>
-<h3>About the story</h3><p class="fine">The tired land at the start is a story, not a survey. The bare hills, muddy bay and gray town are exaggerated so children can see cause and effect, and real healing takes years. The numbers of plants and people are game rules.</p><p class="fine">The five clearing jobs are based on real issues, at approximate spots. The diversion is shared, not removed, because Waimānalo farmers rely on that water. The Kawainui levee is not a job here because it protects homes from floods. Children should never touch dumped rubbish, and the State’s mangrove days are for ages 18 and up.</p><p class="fine">People are doing this work in Kailua now, including Kauluakalana at Ulupō and Kawainui, and Hoʻokuaʻāina in Maunawili. They are not connected with this game.</p><h3>About the map</h3>
+<h3>About the story</h3><p class="fine">The tired land at the start is a story, not a survey. The bare hills, muddy bay and gray town are exaggerated so children can see cause and effect, and real healing takes years. The numbers of plants and people are game rules.</p><p class="fine">The five clearing jobs are made-up stories. They show things that can happen in any ahupuaʻa, at invented spots. They are not about any real person, group, agency or event, and no one is to blame in them. Children should never touch rubbish piles without a grown-up.</p><h3>The results at the end</h3><p class="fine">Food is an estimate to talk about. In this game one loʻi or one fishpond counts as 1 acre, and one ʻulu is 1 grown tree. A year of kalo is 9,630 pounds an acre (USDA, 2018). ʻUlu is 500 pounds a tree (UH CTAHR). Fish is 400 pounds an acre, inside the ranges given for old fishponds (UH CTAHR and Paepae o Heʻeia). A meal is counted as 1 pound. Foods with no solid number are listed without one.</p><h3>About the map</h3>
 <p class="fine">Heights are USGS elevation data, drawn 1.5 times taller than real life. The land boundary and streams come from the State of Hawaiʻi GIS. Edges between uka, kula and kai are approximate, and so are the reef line and the bay.</p>
 <p class="fine">The rest of Oʻahu uses the same elevation data, with moku and ahupuaʻa lines from State of Hawaiʻi GIS. It shows the shape of the land, not today’s towns and farms. The moving lines show how places are connected, not exact routes.</p>
 <p class="fine">Earlier versions had a painted “Long ago” view. It was taken out because much of it was assumed. The healthy land in this game is a goal to design toward, not a picture of the past.</p>
-<p class="fine">Only Native Hawaiian historic sites are pinned. Kukuipilau Heiau is left out because its location is restricted. Heiau are fixed on the map and cannot be placed like toys.</p>
+<p class="fine">Only Native Hawaiian historic sites are pinned. Some heiau are left off the map out of respect. Heiau are fixed on the map and cannot be placed like toys.</p>
 <p class="fine">The words have not yet been reviewed by a kumu or by Kailua families. Please check them before using this in class.</p>
 <p class="fine">School symbols show preschools and schools with kindergarten or elementary grades inside the ahupuaʻa. Preschools and private schools come from 2021 State lists, so some may have moved, closed or opened since. Infant and toddler-only programs are left out, and so are Aikahi Elementary and Kamaʻāina Kids Aikahi, which sit outside the boundary used here.</p>
 <h3>Where the words come from</h3><ul id="srcs"></ul></div></div>
 
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
-<script src="content.js?v=13"></script><script src="models.js?v=13"></script><script src="game.js?v=13"></script>
+<script src="content.js?v=18"></script><script src="models.js?v=18"></script><script src="game.js?v=18"></script>
 </body></html>

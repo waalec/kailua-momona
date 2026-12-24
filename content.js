@@ -6,12 +6,11 @@ const SOURCES={
   desilva:'Kīhei de Silva, essays for Hālau Mōhala ʻIlima, including “Ka Lae ʻo Alāla” (2019)',
   parks:'Hawaiʻi State Parks, Ulupō Heiau State Historic Site',
   nrhp:'National Register of Historic Places, National Park Service',
-  aina:'Kauluakalana, Hoʻokuaʻāina and Hikaʻalani, on returning Kailua lands to ʻāina momona (public statements and testimony)',
+  aina:'Kauluakalana, Hoʻokuaʻāina and Hikaʻalani, on caring for Kailua lands',
   schools:'State of Hawaiʻi GIS school locations (public schools 2024, private schools and preschools 2021)',
   konohiki:'Kamehameha Schools, “Ola i ka wai” (2022), on konohiki and kahuwai',
   water:'D. Esibill, ʻIke One o Kaʻelepulu, UH Mānoa capstone, on how Kailua’s water used to flow',
   origin:'Hawaiʻi DLNR and National Park Service plant lists (native plants and canoe plants)',
-  clear:'DLNR and Hui o Koʻolaupoko (Aug 2026), State Water Commission filings (2025), City Environmental Services (2025 and 2026), Honolulu Star-Advertiser (Sept 2026)',
   ahu:'Kamehameha Schools, “Ahupuaʻa Systems” and Kumukahi; National Park Service, “The Ahupuaʻa”; Library of Congress, “From Mauka to Makai” (2024)',
   kelly:'Ramsar wetland listing for Kawainui, which draws on Handy and others (1972), Kelly and Clark (1980), Kelly and Nakamura (1981), and Drigot and Seto (1982)',
   gon:'S. Gon, S. Tom and U. Woodside, “ʻĀina Momona, Honua Au Loli,” Sustainability 10(10), 2018',
@@ -28,6 +27,8 @@ const SOURCES={
   hui:'Hui o Koʻolaupoko, Hawaiʻi Residential Rain Garden Manual, and City and County of Honolulu',
   uhero:'UH, on the Puʻulani food forest in Heʻeia',
   idea:'An idea for this game about life today',
+  bremer:'L. Bremer and others, on loʻi kalo restoration in Heʻeia, Sustainability 10(12), 2018',
+  food:'USDA (kalo, 2018), UH CTAHR (ʻulu and loko iʻa), Paepae o Heʻeia (loko iʻa)',
   isle:'State of Hawaiʻi GIS, moku and ahupuaʻa boundaries',
   rainlink:'Honolulu Board of Water Supply, “The Water Cycle”',
   oopulink:'Hawaiʻi DLNR Division of Aquatic Resources, on the life cycle of ʻoʻopu',
@@ -60,7 +61,7 @@ const PLACES=[
   {n:'Ulupō Heiau',e:'a sacred place',at:[629295,2365333],reg:'Listed in 1972',s:'parks',t:'A very old, very big stone heiau, a sacred place. Many hands stacked its rocks. We look with respect and never climb on it.',x:'Farmers grew kalo close by. Hauwahine, the moʻo guardian, watches over Kawainui.'},
   {n:'Pahukini Heiau',e:'a sacred place',at:[627530,2366334],reg:'Listed in 1972',s:'nrhp',t:'A stone heiau on the hill, a sacred place. From here you can look out over Kawainui. We visit with respect.'},
   {n:'Our town',e:'where we live today',now:1,big:1,at:[631450,2366650],s:'common',t:'Many of us live, learn and play here today. Rain runs fast off roofs and roads, but gardens and trees help it soak in.'},
-  {n:'Kawainui',e:'the fishpond and marsh',big:1,at:[628750,2366500],s:'kelly',t:'This was once a freshwater fishpond of about 450 acres, with loʻi kalo around it. Today it is a marsh where native water birds live.',x:'Its water once flowed to Kaʻelepulu and out at Kailua Beach. A canal dug around 1950 sends it to the north end of the bay instead.'},
+  {n:'Kawainui',e:'the fishpond and marsh',big:1,at:[628750,2366500],s:'kelly',t:'This was once a freshwater fishpond of about 450 acres, with loʻi kalo around it. Today it is a marsh where native water birds live.',x:'Its water once flowed to Kaʻelepulu and out at Kailua Beach. Today it reaches the sea at the north end of the bay.'},
   {n:'Kaʻelepulu',at:[630950,2364950],s:'parks',t:'This pond was a fishpond too. Many people now call this place Enchanted Lake.'},
   {n:'Maunawili',at:[627750,2362650],s:'desilva',t:'A green valley with many streams. Its water flows down to Kawainui.'},
   {n:'Olomana',at:[629477,2362660],s:'desilva',t:'Three peaks stand together: Olomana, Pakuʻi and Ahiki. In stories, Olomana was a giant!'},
@@ -112,11 +113,11 @@ const AREAS=[
   {id:'nui',n:'Kawainui',e:'the fishpond and marsh',look:[628750,2366300,55],
    sick:'Weeds and rubbish choke the water. Fish and birds have no room.',
    well:'Kawainui is open water again! It holds the mud back and grows food.',back:'The aeʻo, ʻalae ʻula and ʻamaʻama came home.',
-   needs:[{clear:'dump',c:5,pic:'trash',t:'Clear the dump',e:'pick up the rubbish'},{clear:'mangrove',c:5,pic:'mangrove',t:'Pull the mangrove',e:'weeds that block the stream'},{k:['loko'],c:1,t:'Loko iʻa at Kawainui',e:'fishpond'},{k:['makaloa'],c:2,t:'Makaloa',e:'marsh plant'},{k:['crew'],c:1,who:1,t:'Mālama crew to pull weeds',e:'a caring crew'},{k:['kiai'],c:1,who:1,near:['loko'],t:'Kiaʻi loko to care for the fishpond',e:'a fishpond caretaker'}]},
+   needs:[{clear:'dump',c:5,pic:'trash',t:'Clear the storm rubbish',e:'make room for water'},{clear:'mangrove',c:5,pic:'mangrove',t:'Pull the mangrove',e:'plants that block the stream'},{k:['loko'],c:1,t:'Loko iʻa at Kawainui',e:'fishpond'},{k:['makaloa'],c:2,t:'Makaloa',e:'marsh plant'},{k:['crew'],c:1,who:1,t:'Mālama crew to pull weeds',e:'a caring crew'},{k:['kiai'],c:1,who:1,near:['loko'],t:'Kiaʻi loko to care for the fishpond',e:'a fishpond caretaker'}]},
   {id:'town',n:'Our town',e:'where we live today',look:[630300,2366900,58],
    sick:'Rain cannot soak into roofs and roads. It rushes straight to the sea.',
    well:'Our town is made for people and for water! We have homes, schools and food, and our gardens and trees soak up the rain.',back:'Kids are playing in the shade.',
-   needs:[{clear:'pipes',c:3,pic:'leak',t:'Seal the leaking pipes',e:'keep sewage out of the bay'},{k:['home','school','store'],c:1,t:'A home, school or market',e:'a place for people today'},{k:['garden','barrel'],c:2,t:'Rain gardens and rain barrels',grow:1},{k:['ulu','niu','kukui'],c:2,t:'Shade trees'},{k:['ohana'],c:1,who:1,near:['garden','barrel'],t:'ʻOhana to care for the rain garden',e:'a family'}]},
+   needs:[{clear:'pipes',c:3,pic:'leak',t:'Seal the leaking pipes',e:'keep used water out of the bay'},{k:['home','school','store'],c:1,t:'A home, school or market',e:'a place for people today'},{k:['garden','barrel'],c:2,t:'Rain gardens and rain barrels',grow:1},{k:['ulu','niu','kukui'],c:2,t:'Shade trees'},{k:['ohana'],c:1,who:1,near:['garden','barrel'],t:'ʻOhana to care for the rain garden',e:'a family'}]},
   {id:'kai',n:'Kai',e:'the bay',look:[632200,2367700,62],
    sick:'The bay is muddy. Mud covers the coral, so the fish swim away.',
    well:'The bay is clear! The coral can breathe and there is food for everyone.',back:'The honu and heʻe came home.',
@@ -173,6 +174,21 @@ const FROM={dofaw:['ohia','koa','hapuu','apapane','waa'],nps:['kukui','ulu','hal
 for(const s in FROM)for(const k of FROM[s])KINDS[k].src=s;
 KINDS.puaa.o='The first Hawaiians brought puaʻa by canoe.';
 
+// What the land gives at the end. k: pieces that help, sites: clearing jobs that help.
+const GIVES=[
+  {n:'Cleaner water',e:'catches mud before it reaches the sea',pic:'kalo',k:['kalo','makaloa','garden'],sites:['auwai','dump','pipes'],s:'bremer'},
+  {n:'Fresh water for streams',e:'forest leaves catch mist and rain',pic:'ohia',k:['ohia','koa','hapuu'],sites:['gate'],s:'dofaw'},
+  {n:'Less rushing rain',e:'rain soaks in or gets saved',pic:'garden',k:['garden','barrel'],s:'hui'},
+  {n:'Homes for wildlife',e:'birds, fish and honu can live here',pic:'aeo',k:['ohia','koa','hapuu','makaloa','loko','koral','limu'],sites:['mangrove'],s:'dofaw'},
+  {n:'A calmer shore',e:'the reef slows big waves',pic:'koral',k:['koral'],s:'reef'},
+  {n:'Shade',e:'trees keep people cool',pic:'kukui',k:['kukui','ulu','niu','koa','ohia'],s:'dofaw'},
+  {n:'Food',e:'from the farm, the trees and the pond',pic:'ulu',k:['kalo','ulu','loko','maia','ko','uala','niu'],s:'gon'},
+  {n:'Learning and caring together',e:'people keep up their kuleana',pic:'crew',k:['crew','mahiai','kiai','ohana','lawaia'],s:'bremer'}
+];
+// Pounds of food in one year from one piece. One loʻi or fishpond stands for 1 acre, one ʻulu for 1 grown tree.
+const FOOD=[{k:'kalo',lb:9630,n:'Kalo',e:'taro'},{k:'ulu',lb:500,n:'ʻUlu',e:'breadfruit'},{k:'loko',lb:400,n:'Iʻa',e:'fish'}];
+const ALSO=['maia','uala','ko','niu'];
+
 // The real path of a raindrop from the ridge to the bay (UTM zone 4). Long ago it left at Kailua Beach; today a canal takes it north.
 const ROUTES={"now":[[625700,2361500],[626001,2361361],[626255,2361358],[626488,2361402],[626714,2361465],[626954,2361491],[627161,2361581],[627331,2361745],[627508,2361909],[627654,2362094],[627738,2362321],[627820,2362548],[627947,2362719],[628047,2362842],[628024,2362995],[628071,2363179],[628186,2363350],[628348,2363466],[628443,2363655],[628468,2363892],[628472,2364122],[628465,2364349],[628502,2364590],[628534,2364822],[628470,2364995],[628419,2365148],[628508,2365347],[628634,2365559],[628771,2365767],[628875,2365953],[628829,2366111],[628847,2366196],[629053,2366200],[629257,2366279],[629374,2366458],[629331,2366648],[629208,2366851],[629108,2367063],[629022,2367289],[628978,2367528],[629022,2367755],[629149,2367962],[629296,2368165],[629443,2368368],[629584,2368574],[629700,2368793],[629804,2369018],[630176,2369108],[631332,2368698],[632100,2368350]],"ago":[]};
 // What we see on the ride. u: how far along, area: which place we are in.
@@ -183,24 +199,25 @@ const RIDE=[
   {u:.68,area:'town',well:'Past our town. Rain gardens and trees are drinking too.',sick:'Past our town. Rain rushes off the roofs and roads and joins us.'},
   {u:.88,area:'kai',well:'Kai! We reach the bay clean and clear.',sick:'Kai! We bring the mud with us into the bay.'}
 ];
-// Real clearing work in Kailua. Tap each piece to clear it. at: where the pieces sit (approximate). m: the piece, after: what is left when it is cleared.
+// Clearing jobs. These are made-up stories about things that can happen in any ahupuaʻa. No one is to blame, and the spots are invented.
+// at: where the pieces sit. m: the piece, after: what is left when it is cleared.
 const SITES={
   auwai:{area:'kahawai',n:'Blocked ʻauwai',e:'a water ditch',m:'rubble',after:'s3',at:[[628330,2363640],[628440,2363700],[628520,2363800],[628560,2363930]],do:'Tap each blockage to clear it.',
-    done:'The ʻauwai is open!',t:'An ʻauwai carries stream water to the loʻi, then gives it back to the stream.',real:'In 2025, Hoʻokuaʻāina asked the State to reopen an old ʻauwai in Maunawili. Kalo could grow there again.',ask:'Why does the water have to go back to the stream?'},
-  gate:{area:'kahawai',n:'Water diversion',e:'a gate that sends water away',m:'gate',after:'gate2',at:[[628800,2361950]],do:'Tap the gate to share the water.',
-    done:'The water is shared!',t:'Now some water stays in the stream and some still goes to the farms.',real:'A ditch has carried Maunawili water to Waimānalo since 1878. Farmers there need water too.',ask:'What is a fair way to share water?'},
-  dump:{area:'nui',n:'Illegal dump',e:'rubbish by the marsh',m:'trash',after:'s3',at:[[627880,2366120],[627910,2366300],[627960,2366480],[628010,2366660],[628070,2366840]],do:'Tap each pile to clear it.',
-    done:'The dump is gone!',t:'Rain washes oil and rubbish from dumps into the marsh. Now the rain runs clean.',real:'People have dumped rubbish along Kapaʻa Quarry Road for years, right beside Kawainui.',ask:'Where should our rubbish go? If you see a dump, do not touch it. Tell a grown-up.'},
-  mangrove:{area:'nui',n:'Mangrove',e:'weeds that block the stream',m:'mangrove',after:'makaloa',at:[[629640,2366275],[629780,2366262],[629917,2366257],[630040,2366155],[630145,2366059]],do:'Tap each mangrove to pull it out.',
-    done:'The stream can flow!',t:'Mangrove is not from Hawaiʻi. Its roots clog the stream and crowd out the birds. Native plants can grow here now.',real:'In 2026, the State and Hui o Koʻolaupoko began pulling mangrove along Kawainui Stream.',ask:'What could we plant so the mangrove does not come back?'},
-  pipes:{area:'town',n:'Leaking pipes',e:'sewer pipes',m:'leak',after:'patch',at:[[630010,2367820],[630150,2367640],[630300,2367440]],do:'Tap each leak to seal it.',
-    done:'No more leaks!',t:'Everyone needs a safe place for dirty water. When rain gets into sewer pipes, there is too much to clean and some spills out.',real:'Heavy rain led to spills at the Kailua treatment plant in 2025 and 2026. The City is making repairs.',ask:'How could rain gardens help the pipes?'}
+    done:'The ʻauwai is open!',t:'An ʻauwai carries stream water to the loʻi, then gives it back to the stream.',story:'A big storm washed rocks into the ʻauwai. The neighbors made a line and passed the rocks out, hand to hand.',ask:'Why does the water have to go back to the stream?'},
+  gate:{area:'kahawai',n:'Stuck water gate',e:'a gate that shares the stream',m:'gate',after:'gate2',at:[[628500,2364600]],do:'Tap the gate to share the water.',
+    done:'The water is shared!',t:'Now some water stays in the stream and some goes to the farms.',story:'Two families farm beside one stream. The gate got stuck, so one side was too dry. They fixed it and now take turns.',ask:'What is a fair way to share water?'},
+  dump:{area:'nui',n:'Storm rubbish',e:'rubbish in the marsh',m:'trash',after:'s3',at:[[628634,2365559],[628771,2365767],[628875,2365953],[628850,2366196],[629150,2366240]],do:'Tap each pile to clear it.',
+    done:'The marsh is clean!',t:'Rain carries loose rubbish down to the marsh. Now the water has room to move.',story:'After a windy night, things blew into the stream and floated down. A class came with grown-ups and gloves to help.',ask:'What could we do so rubbish does not blow away? If you see a pile, do not touch it. Tell a grown-up.'},
+  mangrove:{area:'nui',n:'Mangrove',e:'plants that block the stream',m:'mangrove',after:'makaloa',at:[[629640,2366275],[629780,2366262],[629917,2366257],[630040,2366155],[630145,2366059]],do:'Tap each mangrove to pull it out.',
+    done:'The stream can flow!',t:'Mangrove helps shores in other places. Here its thick roots can fill a stream. Native plants can grow here now.',story:'A few small mangroves took root by a stream. Years later no one could see the water. Friends met each month to open it up.',ask:'What could we plant here next?'},
+  pipes:{area:'town',n:'Leaking pipes',e:'old water pipes',m:'leak',after:'patch',at:[[630010,2367820],[630150,2367640],[630300,2367440]],do:'Tap each leak to seal it.',
+    done:'No more leaks!',t:'Pipes carry used water away to be cleaned. A crack lets it leak into the ground.',story:'Tree roots grew into some old pipes and made small cracks. A repair crew found each one and sealed it.',ask:'How could rain gardens help keep the water clean?'}
 };
 
 // The island around Kailua. You can look, but the game is played only inside Kailua.
 const NEIGHBORS=[
   {n:'Kāneʻohe',e:'our neighbor',at:[624300,2367600],s:'isle',t:'Kāneʻohe is the ahupuaʻa next door. The same mountains catch rain for both of us, and the same sea touches both our shores.'},
-  {n:'Waimānalo',e:'our neighbor',at:[633300,2360300],s:'clear',t:'Waimānalo is the ahupuaʻa next door. Some water from Maunawili goes there and helps farmers grow food.'},
+  {n:'Waimānalo',e:'our neighbor',at:[633300,2360300],s:'isle',t:'Waimānalo is the ahupuaʻa next door. We share a ridge and a coast.'},
   {n:'Honolulu',e:'over the mountain',at:[621300,2359300],s:'isle',t:'Honolulu is on the other side of the Koʻolau. We share the ridge. Rain that lands up there can run down either side.'},
   {n:'Waikīkī',e:'over the mountain',at:[627000,2356200],s:'isle',t:'The ahupuaʻa of Waikīkī is on the other side of the Koʻolau. It reaches all the way up to the ridge we share.'}
 ];
@@ -217,6 +234,6 @@ const LINKS=[
     path:[[[630300,2368900,150],[634500,2371500,700],[638500,2366500,700],[636300,2361200,150]],[[630300,2368900,150],[633800,2374200,900],[627800,2376200,900],[622600,2371600,150]]]},
   {id:'aeo',n:'Aeʻo',c:'#ff9d7a',s:'aeolink',t:'Aeʻo fly from one wetland to another to find food and nest. Kawainui is one of the places they need.',ask:'Why do birds need more than one healthy wetland?',
     path:[[[628900,2366500,200],[628500,2368800,1500],[629500,2370900,200]],[[628900,2366500,200],[626000,2369800,2000],[622800,2369900,200]]]},
-  {id:'wai',n:'Shared water',c:'#5fd0ff',s:'clear',t:'Since 1878, a ditch has carried water from Maunawili to farms in Waimānalo. What we do with water here changes life next door.',ask:'What is a fair way to share water?',
-    path:[[[628800,2361950,300],[631200,2361600,1100],[633800,2360400,200]]]}
+  {id:'wai',n:'Shared sea',c:'#5fd0ff',s:'common',t:'Streams from many ahupuaʻa meet in the same sea. Clean water from Kailua helps the shores next door too.',ask:'Who else is happy when our stream runs clear?',
+    path:[[[630300,2368900,150],[634500,2370500,600],[638500,2366000,600],[636500,2361500,150]],[[630300,2368900,150],[629500,2373200,600],[623800,2372000,150]]]}
 ];
